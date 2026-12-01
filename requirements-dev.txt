@@ -3,6 +3,6 @@
 #
 # Currently: Scripts/load_baseline.py (httpx drives the load; psycopg reads
 # OTPs / seeds culture prefs; redis flushes the dashboard cache for cold runs).
-httpx==0.28.1
-psycopg[binary]==3.3.4
-redis==8.1.0
+httpx==0.29.0
+psycopg[binary]==3.3.9
+redis==8.2.0
