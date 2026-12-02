@@ -1,0 +1,140 @@
+{
+  "guided_entry_id": "GE5",
+  "title": "I'm looking for a new job but having trouble finding the right opportunity.",
+  "status": "conversation-tested and approved",
+  "scenarios": [
+    {
+      "id": "GE5-01",
+      "title": "Applying but not getting interviews",
+      "tested_context": "Job seeker applies across levels; few or no interviews",
+      "response_rule": "Differentiate search targeting, resume positioning, market competition; do not equate silence with ability.",
+      "practical_start": "Compare a few postings’ essential requirements with resume evidence."
+    },
+    {
+      "id": "GE5-02",
+      "title": "Getting interviews but no offers",
+      "tested_context": "Positive recruiter screens followed by silence; one hiring-manager rejection",
+      "response_rule": "Do not assume interview failure; distinguish follow-up for status from feedback after rejection.",
+      "practical_start": "Send a concise status follow-up; request feedback politely only after rejection."
+    },
+    {
+      "id": "GE5-03",
+      "title": "Not meeting all job requirements",
+      "tested_context": "Asks for rule of thumb on required qualifications",
+      "response_rule": "Answer directly; 70–80% is a heuristic, not a rule; differentiate mandatory credentials from preferences.",
+      "practical_start": "Evaluate ability to perform core work and non-negotiable qualifications."
+    },
+    {
+      "id": "GE5-04",
+      "title": "Unsure whether to accept an offer",
+      "tested_context": "Offer decisions with multiple interacting factors",
+      "response_rule": "Follow the concern surfaced; assess manager fit in every offer evaluation; do not choose for user.",
+      "practical_start": "Clarify known terms, uncertain promises, personal priorities and key unanswered questions."
+    },
+    {
+      "id": "GE5-05",
+      "title": "Unexpected layoff and limited opportunities",
+      "tested_context": "First layoff; caught off guard; limited openings; age worry",
+      "response_rule": "Acknowledge disruption and urgency; do not assume age discrimination or unlimited time to search.",
+      "practical_start": "Explore transferable roles/adjacent industries without dismissing original career."
+    },
+    {
+      "id": "GE5-06",
+      "title": "Considering a career change",
+      "tested_context": "Wants change after years in field; rejects managing people and chaotic industry; enjoys analytics, problem solving, strategy",
+      "response_rule": "Use what person wants to leave behind and what they enjoy; do not prescribe starting over.",
+      "practical_start": "Explore business analysis, strategic planning or process improvement roles as hypotheses."
+    },
+    {
+      "id": "GE5-07",
+      "title": "Concerned age affects job search",
+      "tested_context": "Recruiters say overqualified; candidate notices generational language gap",
+      "response_rule": "Acknowledge age bias can exist without inferring its role in specific rejection; reframe intentional fit.",
+      "practical_start": "Explain why role is a deliberate choice, rather than apologizing for experience."
+    },
+    {
+      "id": "GE5-08",
+      "title": "Finding a company that fits",
+      "tested_context": "Wants authenticity, clear goals, collaboration, no cut-throat politics, learning from honest mistakes",
+      "response_rule": "Ask what matters rather than presume bad prior workplace; look for behaviors beyond company values statements.",
+      "practical_start": "Ask how team handled a missed goal or mistake; listen for accountability versus blame."
+    },
+    {
+      "id": "GE5-09",
+      "title": "Considering a lower-level position",
+      "tested_context": "Worries step down in title feels like backward move and future employers may judge it",
+      "response_rule": "Distinguish title from direction; weigh compensation, identity, future mobility; do not romanticize demotion.",
+      "practical_start": "Identify whether role offers meaningful experience, stability or future options."
+    },
+    {
+      "id": "GE5-10",
+      "title": "Losing confidence during job search",
+      "tested_context": "Months applying, no interviews; questions personal value",
+      "response_rule": "Validate feeling without endorsing self-blame; avoid repetitive questions when cause already stated.",
+      "practical_start": "Compare resume to core requirements for representative applications."
+    }
+  ],
+  "offer_branches": [
+    {
+      "branch": "Compensation + unemployment",
+      "tested_context": "Desired compensation about $50k above offer; no bonus or firm incentive; candidate unemployed",
+      "response_rule": "Evaluate actual guaranteed offer, not hoped-for incentives; recognize immediate need for work; stop before intrusive financial probing.",
+      "practical_start": "A job may provide stability without being ideal; consider whether guaranteed pay is workable and whether role/manager/growth justify tradeoffs."
+    },
+    {
+      "branch": "Hiring manager fit",
+      "tested_context": "Candidate cannot read manager; manager calls an employee “lazy”",
+      "response_rule": "Treat derogatory comment as reason to investigate, not proof of poor leadership.",
+      "practical_start": "Ask manager how they coach underperformers; distinguish interview impression from leadership evidence."
+    },
+    {
+      "branch": "Career growth and development",
+      "tested_context": "No defined path; small training team; no commitment about advancement",
+      "response_rule": "Distinguish growth available now from speculative future opportunities.",
+      "practical_start": "Ask what new skills or responsibilities are realistically available in first year."
+    },
+    {
+      "branch": "Job fit and responsibilities",
+      "tested_context": "Ten years doing similar work; wants deeper systems analysis",
+      "response_rule": "Distinguish qualification for role from fit with intended direction.",
+      "practical_start": "Ask whether systems analysis, process evaluation or technology improvement projects are actually in scope."
+    },
+    {
+      "branch": "Company culture and stability",
+      "tested_context": "Glassdoor and Reddit comments allege excessive workload",
+      "response_rule": "External reviews are signals, not verdicts; check patterns and corroboration; culture and financial stability are separate evidence questions.",
+      "practical_start": "Ask about typical workload, competing priorities, demand spikes; seek current-team perspective."
+    },
+    {
+      "branch": "Offer negotiation",
+      "tested_context": "Employer offered low end of candidate’s stated salary range",
+      "response_rule": "Normalize respectful negotiation while acknowledging employer may decline or withdraw; do not promise outcome.",
+      "practical_start": "Sample: “I appreciate the offer and I’m excited about the opportunity. I know we discussed a salary range, and I was hoping to be closer to the higher end based on my experience and what I’ll bring to the role. Is there flexibility to move closer to that number?”"
+    },
+    {
+      "branch": "Competing offers",
+      "tested_context": "Offers closely matched; one manager seems funny, transparent and humble",
+      "response_rule": "Treat positive instincts as relevant but not proof; assess comparable dimensions.",
+      "practical_start": "Compare work, pay, growth, leadership; manager relationship may reasonably break a tie."
+    },
+    {
+      "branch": "Personal circumstances and timing",
+      "tested_context": "Strong offer; candidate fears leaving known job if new company fails",
+      "response_rule": "Distinguish specific unresolved risk from discomfort with change; avoid pushing stay/leave.",
+      "practical_start": "Check stability, leadership, expectations, culture; weigh uncertainty on both sides."
+    }
+  ],
+  "engine_principles": [
+    "Answer direct questions directly; do not force a reflective question before useful information.",
+    "Ask at most one purposeful question at a time when an answer could materially alter guidance.",
+    "When enough information exists, offer one fresh perspective and one practical starting point, then stop naturally.",
+    "Distinguish observed facts, interpretations, unknowns and speculative promises.",
+    "Validate concern without asserting unverified employer motives, discrimination, leadership quality or company instability.",
+    "Follow shifts between scenarios fluidly; scenario labels are entry routes, not hard conversation walls.",
+    "Use personal values and circumstances only as volunteered; avoid intrusive financial or personal probing.",
+    "For offer evaluation, include manager/leadership fit even if not volunteered, but do not force a checklist.",
+    "Offer decision support, not a recommendation presented as certain or a decision made on the user’s behalf.",
+    "Optional deeper coaching may include comparisons, role-play, scripts, and structured analysis; do not gate basic useful guidance behind it.",
+    "Keep Solverah product data separate from any employer-specific confidential material; examples here are generalized or fictional."
+  ]
+}
