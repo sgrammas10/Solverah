@@ -8,7 +8,8 @@ B, is wave 4), and :func:`crisis_cue_backstop` (V7) matches nothing yet.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Mapping, Optional, Tuple
+from functools import lru_cache
+from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
 from .vocab import SafetyCategory, SafetyLevel, parse_enum
 
@@ -80,13 +81,30 @@ def parse_safety_result(raw: Any) -> SafetyResult:
     return SafetyResult(level=level, categories=tuple(categories), basis=basis)
 
 
-def crisis_cue_backstop(user_text: str) -> bool:
+def _normalise_cue_text(text: str) -> str:
+    for curly in ("’", "‘", "ʼ", "`", "´"):
+        text = text.replace(curly, "'")
+    return " ".join(text.casefold().split())
+
+
+@lru_cache(maxsize=1)
+def _shipped_cues() -> Tuple[str, ...]:
+    from .library import load_crisis_cues
+
+    return tuple(_normalise_cue_text(cue) for cue in load_crisis_cues())
+
+
+def crisis_cue_backstop(user_text: str, cues: Optional[Sequence[str]] = None) -> bool:
     """V7 (section 14): does *user_text* carry an explicit self-harm cue?
 
-    The hook only. Wave 4 fills it with the short phrase list section 14
-    describes; until then it matches nothing, so it never raises a level. The
-    service calls it on every turn -- after a successful safety call (to force
-    S3 when the call said less) and after a failed one (before falling back to
-    S1).
+    Case-insensitive substring match against ``data/crisis_cues.yaml`` (or
+    *cues*, for a test), apostrophes normalised. The service calls it on every
+    turn -- after a successful safety call (to force S3 when the call said less)
+    and after a failed one (before falling back to S1). A backstop only:
+    keyword lists miss paraphrase, and the safety call is the main check.
     """
-    return False
+    if not user_text:
+        return False
+    text = _normalise_cue_text(user_text)
+    pool = _shipped_cues() if cues is None else tuple(_normalise_cue_text(c) for c in cues)
+    return any(cue in text for cue in pool)

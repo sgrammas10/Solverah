@@ -1,14 +1,15 @@
-"""The validator hook (spec section 14). The registry is EMPTY in wave 1.
+"""The validator hook (spec section 14).
 
 A validator is a pure function from a :class:`ValidationContext` to a
 :class:`ValidatorResult`. The service runs every registered validator on each
 draft; any failure triggers one re-run of the main call with the failed rule
 named, and a second failure sends the fallback reply.
 
-Wave 2 writes V1-V8 in ``validators.py`` and registers each one here with
-:func:`register`. Until then :data:`REGISTRY` is empty and every structurally
-valid draft passes. Tests pass their own validators to the service instead of
-touching the registry.
+:data:`REGISTRY` holds V1-V6 and V8 from ``validators.py`` (wave 2C): the
+import at the bottom of this module registers them, so whoever imports the
+hook gets the defaults. V7 is not a draft check; it runs on the user message in
+the safety path (``safety.crisis_cue_backstop``). Tests that want other
+validators pass their own mapping to the service or patch the registry.
 
 A validator that RAISES is recorded as a failure of its rule, not as a crash:
 the turn still completes (re-run, then fallback), and the exception text goes
@@ -61,7 +62,7 @@ class ValidatorResult:
 
 Validator = Callable[[ValidationContext], ValidatorResult]
 
-#: rule id -> validator. Empty until wave 2.
+#: rule id -> validator. Filled with the defaults by the import at the bottom.
 REGISTRY: Dict[str, Validator] = {}
 
 
@@ -97,3 +98,8 @@ def run_validators(
 def failed(results: List[ValidatorResult]) -> Tuple[ValidatorResult, ...]:
     """The failures among *results*."""
     return tuple(result for result in results if not result.passed)
+
+
+# The default set (wave 2C). Last, because ``validators`` imports this module's
+# names; importing it registers V1-V6 and V8 in REGISTRY.
+from . import validators as _default_validators  # noqa: E402,F401

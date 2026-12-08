@@ -18,6 +18,8 @@ are fixed at deploy time, so an edit needs a restart, the same as code.
 from __future__ import annotations
 
 import datetime
+import math
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -33,6 +35,7 @@ __all__ = [
     "DATA_DIR",
     "INTERFACE_KINDS",
     "InterfaceItem",
+    "MAX_RETRIEVED_SCENARIOS",
     "MustNotFamily",
     "QuestionIntent",
     "ReflectionConfig",
@@ -40,10 +43,16 @@ __all__ = [
     "ResourceConfig",
     "ResourceText",
     "Scenario",
+    "ScenarioExample",
     "SituationTag",
     "STATUS_LABELS",
+    "allowed_activities",
     "cached_config",
+    "entry_scenarios",
+    "retrievable_examples",
+    "retrieve_scenarios",
     "load_activities",
+    "load_crisis_cues",
     "load_config",
     "load_interface_text",
     "load_must_not_phrases",
@@ -94,6 +103,10 @@ class ScenarioExample:
     status: str
     source: str
     text: str
+    #: False keeps the example out of what the main call is shown (spec 21.7:
+    #: the E4-11 closing conflicts with C5). The text stays in the library.
+    retrieve: bool = True
+    retrieve_note: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -323,12 +336,20 @@ def load_scenarios(data_dir: PathLike = DATA_DIR) -> Dict[str, Scenario]:
         for ex_index, example in enumerate(record.get("examples") or []):
             ex_where = "%s examples[%d]" % (where, ex_index)
             example = r.mapping(example, ex_where)
+            retrieve = example.get("retrieve", True)
+            if not isinstance(retrieve, bool):
+                raise r.fail(ex_where, "'retrieve' must be true or false")
+            retrieve_note = r.optional_text(example, "retrieve_note", ex_where)
+            if not retrieve and retrieve_note is None:
+                raise r.fail(ex_where, "'retrieve: false' needs a 'retrieve_note' saying why")
             examples.append(
                 ScenarioExample(
                     kind=r.text(example, "kind", ex_where),
                     status=r.status(example, ex_where),
                     source=r.text(example, "source", ex_where),
                     text=r.text(example, "text", ex_where),
+                    retrieve=retrieve,
+                    retrieve_note=retrieve_note,
                 )
             )
         scenarios[scenario_id] = Scenario(
@@ -503,3 +524,127 @@ def _cached(data_dir: str) -> ReflectionConfig:
 def cached_config(data_dir: PathLike = DATA_DIR) -> ReflectionConfig:
     """:func:`load_config`, memoised for ONE directory (bounded: ``maxsize=1``)."""
     return _cached(str(Path(data_dir).resolve()))
+
+
+# ── retrieval (spec 7.1, 10.1) ─────────────────────────────────────────────
+
+#: Spec 10.1: at most three scenario records per main call.
+MAX_RETRIEVED_SCENARIOS = 3
+
+#: Words too common in workplace talk to tell one scenario from another. The
+#: fallback below weights words by rarity anyway; this list only removes noise.
+_STOPWORDS = frozenset(
+    """
+    about after again also always because been before being but cannot could
+    does doing don't down even every from going have having here into just
+    know like make more most much never only other over really said same
+    should some still such than that their them then there these they thing
+    things think this those through time very want what when where which
+    while will with work would your you're
+    """.split()
+)
+_WORD = re.compile(r"[a-z][a-z']+")
+#: Words shorter than this are ignored; longer ones are cut to this many
+#: letters, a crude stem ("excluded"/"exclusion", "manager"/"management").
+_STEM = 5
+
+
+def _stems(text: str) -> set:
+    out = set()
+    for word in _WORD.findall(text.lower()):
+        word = word.strip("'")
+        if len(word) < 4 or word in _STOPWORDS:
+            continue
+        out.add(word[:_STEM])
+    return out
+
+
+def entry_scenarios(config: ReflectionConfig, entry_id: Optional[str]) -> List[Scenario]:
+    """The scenarios a conversation from *entry_id* draws on, in library order.
+
+    A labelled entry draws on its own records. ``other`` (or no entry) draws on
+    the whole library: the person could be anywhere (spec 9.5).
+    """
+    scenarios = list(config.scenarios.values())
+    if entry_id in (None, EntryId.OTHER.value):
+        return scenarios
+    return [scenario for scenario in scenarios if scenario.entry == entry_id]
+
+
+def retrievable_examples(scenario: Scenario) -> Tuple[ScenarioExample, ...]:
+    """The examples the main call may be shown (``retrieve: false`` ones left out)."""
+    return tuple(example for example in scenario.examples if example.retrieve)
+
+
+def _keyword_match(candidates: Sequence[Scenario], query_text: str) -> List[Scenario]:
+    """Rank *candidates* by the rare words they share with *query_text*.
+
+    Each scenario's vocabulary is its title, key distinction, situation tag and
+    notes (the notes carry the package's sample opening statement). A shared
+    stem scores ``log(N / df)``, so a word every scenario uses ("manager")
+    counts for nothing and a distinctive one ("credit", "excluded") counts most.
+    Only scenarios that score above zero are returned; ties keep library order.
+    """
+    query = _stems(query_text)
+    if not query or not candidates:
+        return []
+    vocab = [
+        _stems(" ".join([s.title, s.key_distinction, (s.situation_tag or "").replace("_", " ")] + list(s.notes)))
+        for s in candidates
+    ]
+    total = len(candidates)
+    frequency: Dict[str, int] = {}
+    for stems in vocab:
+        for stem in stems:
+            frequency[stem] = frequency.get(stem, 0) + 1
+    scored = []
+    for index, (scenario, stems) in enumerate(zip(candidates, vocab)):
+        score = sum(math.log(total / frequency[stem]) for stem in query & stems)
+        if score > 0:
+            scored.append((-score, index, scenario))
+    scored.sort(key=lambda item: (item[0], item[1]))
+    return [scenario for _score, _index, scenario in scored]
+
+
+def retrieve_scenarios(
+    config: ReflectionConfig,
+    state: Mapping[str, Any],
+    query_text: str = "",
+    *,
+    limit: int = MAX_RETRIEVED_SCENARIOS,
+) -> List[Scenario]:
+    """The scenario records for this main call (spec 10.1), at most *limit*.
+
+    1. The top hypotheses in ``state["scenario_hypotheses"]`` (the state keeps
+       them sorted by weight), skipping ids the library does not have.
+    2. With no usable hypothesis yet, a keyword fallback over the entry's
+       records (:func:`_keyword_match` on *query_text*: the person's words so
+       far). No match returns no records rather than arbitrary ones.
+    """
+    chosen: List[Scenario] = []
+    for hypothesis in state.get("scenario_hypotheses") or []:
+        scenario_id = hypothesis.get("scenario_id") if isinstance(hypothesis, Mapping) else None
+        scenario = config.scenarios.get(scenario_id) if isinstance(scenario_id, str) else None
+        if scenario is not None and scenario not in chosen:
+            chosen.append(scenario)
+        if len(chosen) >= limit:
+            return chosen
+    if chosen:
+        return chosen
+    return _keyword_match(entry_scenarios(config, state.get("entry_id")), query_text)[:limit]
+
+
+def allowed_activities(config: ReflectionConfig, entry_id: Optional[str]) -> List[Activity]:
+    """The activity rows listed for *entry_id* (spec 12.1). None for ``other``."""
+    return [activity for activity in config.activities.values() if entry_id in activity.entries]
+
+
+def load_crisis_cues(data_dir: PathLike = DATA_DIR) -> Tuple[str, ...]:
+    """``crisis_cues.yaml``: the explicit self-harm phrases for V7 (spec 14)."""
+    r = _Reader("crisis_cues.yaml")
+    document = r.mapping(_read_yaml(data_dir, r.filename), "top level")
+    cues = r.strings(document, "cues", "top level")
+    if not cues or not all(cues):
+        raise r.fail("top level", "cues must be a non-empty list of non-empty strings")
+    r.status(document, "top level")
+    return cues

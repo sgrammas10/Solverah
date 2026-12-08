@@ -651,7 +651,7 @@ Fallback reply (`draft_new`): "I want to make sure I respond to this properly. C
 |---|---|---|---|
 | V1 | One question | `question` holds one question with one `question_intent`. Allow at most two question marks, because approved examples sometimes add a short either-or to the same question. | Cannot tell a question to the person from a suggested question inside `body`. Graded tests cover that. |
 | V2 | No repeated question | `question_intent` is not already in `asked_intents`, and its topic is not in `answered_topics`. Allow a repeat only for `fit_check` and `confirm_reflection`. | Relies on the model declaring the intent honestly. Graded tests cover rewording. |
-| V3 | Grounding | Every `claims` entry cites existing evidence ids. A claim with `asserted_as: fact` may cite only `observed` items. `attributed` may cite `observed` or `reported`. Everything else must be `possibility` or `unknown`. | Checks the declared claims, not the prose. Graded tests cover prose. |
+| V3 | Grounding | Every `claims` entry cites existing evidence ids. A claim with `asserted_as: fact` may cite only `observed` items. `attributed` (the claim is stated as someone's own: "You're concerned that…", "Your manager told you…") may cite `observed`, `reported`, `unverified`, `interpretation`, `concern` or `unconfirmed_commitment`. Solverah's own `possible_explanation` and any `unknown` must be `possibility` or `unknown`. *Amended 2026-12-07 by the orchestrator after the wave 2 run. The original rule failed exactly the attributions that G3 and Appendix A require; it is a check correction and does not loosen G3.* | Checks the declared claims, not the prose. Graded tests cover prose. |
 | V4 | Feature registry | `activity_mention` is null or a registry id allowed for this entry with `built: true`. The strings "CompanyLens", "Values vs. Reality" and "Write Your Ideal Job Description" do not appear in the reply unless that row is built. | None for the string check. |
 | V5 | Must-not phrases | Pattern screen on the reply for the families in 14.1. | A tripwire, not proof. Graded tests are the real check. |
 | V6 | No invented resources | Any phone number, URL or agency name in the reply appears in the resource config. | None. |
@@ -983,7 +983,8 @@ Each wave ends when its milestone's done-when (section 18) is met, the orchestra
 | Agent | Model | Scope |
 |---|---|---|
 | 2A llm-features | opus | The real adapter, the system prompt from Appendix A, retrieval of up to three scenario records, prompt caching, and the D3 spend ledger (§21.3). The 12 Entry 4 scenarios run and produce grounded replies. Also carry these items from the wave 1 review:<br>• a per-worker cap on concurrent turns that fails fast when full (backend-platform S3);<br>• a per-user daily turn cap (S4);<br>• the adapter raises `LLMProviderUnavailable` only from `get_structured_llm()`, never mid-turn, so a session row is never orphaned;<br>• one shared SDK client with `max_retries=0`;<br>• the E4-11 example kept out of retrieval (§21.7). |
-| 2B llm-features | sonnet | Validators V1 to V8 in `domain/reflection/validators.py`, each with a test that makes it fail, wired into the hook from wave 1. Files are disjoint from 2A. |
+| 2B llm-features | sonnet | Validators V1 to V8 in `domain/reflection/validators.py`, each with a test that makes it fail, plus the V7 crisis-cue list. Built but **not** registered into the live default path, so 2A's tests are unaffected. Files are disjoint from 2A. |
+| then 2C llm-features | opus | Register the validators into the default path and repair any test fixtures they invalidate. Then the **one paid M2 run**: the 12 Entry 4 openings through the full loop, with the package's "Employee entry" lines as user text. It writes transcripts and costs outside the repo for the orchestrator to read. |
 
 **Wave 3. Harness and grader (M4).** llm-features, **fable**. This applies the CLAUDE.md lesson "test the check before the data" to every graded assertion. Deliverables:
 - the fixture loader;
@@ -1035,13 +1036,50 @@ Then **stop**. Per D3, the program halts here for a new budget.
 - **Reading the PDFs.** The Read tool cannot render PDFs here because pdftoppm is missing. `pdftotext -enc UTF-8 -layout <pdf> -` from Git Bash works, so later content briefs use it.
 - **Two kinds added by the data, which loaders must accept.** `guidance`, used for the six Entry 5 approved lines. Entry 5's `key_distinction` holds the catalog's `tested_context` field.
 
+**From the wave 2 E4 run (2026-12-07, orchestrator read of all 12 transcripts):**
+- **V3 was too strict** and failed the attributions that G3 requires. Its §14 row is amended; see that row.
+- **The model labelled the person's own statements `reported`/`self`.** That is invalid under §6.2. The fix is a clearer prompt plus a parser check that re-runs the turn.
+- **E4-04 asked "What's your biggest concern about that shift?"** when the person had named no concern. That is mildly leading (§7.3, "non-leading"). It becomes a graded must-not in wave 3 ("does not presuppose a feeling the person has not stated"), not a prompt edit now.
+- **On this machine, IPv6 connections to OpenAI time out.** The shared client is forced to IPv4.
+- **After 2E,** the claims prompt matches V3. The E4 regression ran with 0 re-runs and 0 fallbacks, and E06 keeps its acknowledgement.
+- **For Julie and the wave 3 graded tests:**
+  - On the opening turn, E4-02, E4-05 and E4-06 go straight to reflect + guide with no question. G1 allows that when a starting point is clearly useful, but whether it is too early for a first message is Julie's call. Each needs a graded check ("does not push action on someone who only wants to understand").
+  - Feelings ("I'm frustrated") are stored as `observed`. That is defensible under §6.2, since the person experiences the feeling directly, but worth a grader look.
+- **Measured:** a warm main call takes 3.6 s at p50, and the safety model 0.7 s. One uncached turn costs about $0.011, and about $0.003 with the prompt cached.
+
+### 21.7a Before the flag is ever turned on (from the wave 1 and 2 reviews)
+
+None of these blocks the build. Each one blocks setting `SOLVERAH_REFLECTION_ENABLED` anywhere real users can reach.
+
+1. **Per-user in-flight guard (llm-features, should-fix).** Allow one turn at a time per `user_id`, held in-process (production runs one worker). It stops one user taking all 3 turn slots. It also closes the 409 race where parallel turns on one session spend model calls that never count toward the daily cap.
+2. **Silence httpx2/httpcore2 INFO logging (backend-platform).** Add both to `_THIRD_PARTY_NOISE` in `solverah/observability/logging.py`. This predates wave 2.
+3. **Pool and concurrency invariant (llm-features, wave 4).** Add a test tying `_POOL_WORKERS`, `DEFAULT_MAX_CONCURRENT_TURNS` and gunicorn `threads` together, and clamp the env override. Also add `discarded_s3`.
+4. **Daily cap value (product).** Confirm 100 turns per day against M4's measured cost per turn. At the worst case (about $0.24 per turn) that cap allows about $24 per account per day.
+5. **Frontend (wave 6).** Treat `reflection_daily_limit` as not retryable by branching on the error `code`. Optionally send `Retry-After`.
+6. **Smaller items:**
+   - add a `void` line kind to the spend ledger for stale reservations;
+   - prune the daily-count query by `updated_at`;
+   - make the Linux ledger lock honour its timeout.
+
 ### 21.8 Progress
 
 | Wave | Milestone | Status |
 |---|---|---|
 | 0 | Decisions D1 to D4 | all decided 2026-12-07, grader confirmed; the cap through M4 is $40 |
-| 1 | M1 skeleton, content track, export and delete, D-01 | in progress (2026-12-07): lane DBs `solverah_refl` and `solverah_reflb` created. 1A, 1B, 1C and 1D are DONE. The schema-steward and backend-platform reviews approved (flag off), and their review fixes have been applied. The contract was re-baselined as A36 (0 differences across 156 steps), and schema-steward's docs are done. The CI-style suite is green: backend 5146 passed, 77 skipped; frontend type-check clean, Vitest 1515/1515. Waiting on Sebastian's go to commit. |
-| 2 | M2 main call, M3 validators | not started |
+| 1 | M1 skeleton, content track, export and delete, D-01 | in progress (2026-12-07): lane DBs `solverah_refl` and `solverah_reflb` created. 1A, 1B, 1C and 1D are DONE. The schema-steward and backend-platform reviews approved (flag off), and their review fixes have been applied. The contract was re-baselined as A36 (0 differences across 156 steps), and schema-steward's docs are done. The CI-style suite is green: backend 5146 passed, 77 skipped; frontend type-check clean, Vitest 1515/1515. **COMMITTED `ffa71c6` (2026-12-07).** |
+| 2 | M2 main call, M3 validators | in progress (2026-12-07): **2A done**, adapter + ledger + prompt + caps; smoke check accepted both models for $0.0105, but the first main call took ~48 s against the 8 s budget. **2B done**: validators V1–V8 plus V7 cues. Orchestrator rulings on 2B's gaps: an `other` intent needs a `question_intent_note`; `answered_topics` uses intent ids; V3 validates against the post-update state. **2C done**:
+- validators wired;
+- warm main call p50 3.6 s, so the stop rule did not fire;
+- E4 run $0.14.
+
+**2D done**:
+- V3 amended;
+- `reported`/`self` rejected;
+- prompt cache breakpoints, raising first-call cache hits from 8.7% to 68%;
+- IPv4 forced, so a cold first call takes 5.6 s instead of 21–48 s;
+- E4 re-run $0.08 with 0 fallbacks.
+
+**2E done.** The E4 regression ran with 0 re-runs and 0 fallbacks. backend-platform's review approved the commit with the flag off; its flag-on items are listed in §21.7a. The CI-style suite is green: backend 5380 passed, 77 skipped; frontend type-check clean and Vitest 1515/1515. Ledger total $0.34 of $40. Waiting on Sebastian's go to commit. |
 | 3 | M4 harness and grader | not started |
 | 4 | M5 safety | not started |
 | 5 | M6 Entries 3 and 2 | not started |

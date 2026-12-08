@@ -13,9 +13,10 @@ boundary, as everywhere else in this package.
 
 from __future__ import annotations
 
+import datetime
 import uuid
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from sqlalchemy import delete, func, select
 
@@ -23,9 +24,11 @@ from model import ReflectionSession, ReflectionTurn, db
 
 __all__ = [
     "commit",
+    "count_user_turns_since",
     "create_session",
     "delete_for_user",
     "export_for_user",
+    "first_user_turn",
     "get_session_for_user",
     "last_turn_number",
     "list_turns",
@@ -79,6 +82,37 @@ def list_turns(session_id: uuid.UUID, limit: Optional[int] = None) -> List[Refle
         db.session.scalars(statement.order_by(ReflectionTurn.turn_number.desc()).limit(limit))
     )
     return list(reversed(recent))
+
+
+def first_user_turn(session_id: uuid.UUID) -> Optional[Tuple[int, str]]:
+    """``(turn_number, user_text)`` of the session's first turn with text, or ``None``."""
+    row = db.session.execute(
+        select(ReflectionTurn.turn_number, ReflectionTurn.user_text)
+        .where(ReflectionTurn.session_id == session_id, ReflectionTurn.user_text.is_not(None))
+        .order_by(ReflectionTurn.turn_number)
+        .limit(1)
+    ).first()
+    return (row[0], row[1]) if row is not None else None
+
+
+def count_user_turns_since(user_id: int, since: datetime.datetime) -> int:
+    """Model-backed turns (turn number above 0) *user_id* took at or after *since*.
+
+    The daily cap's count. Label-only openers (turn 0) make no model call and
+    are not counted.
+    """
+    return int(
+        db.session.scalar(
+            select(func.count(ReflectionTurn.id))
+            .join(ReflectionSession, ReflectionSession.id == ReflectionTurn.session_id)
+            .where(
+                ReflectionSession.user_id == user_id,
+                ReflectionTurn.turn_number > 0,
+                ReflectionTurn.created_at >= since,
+            )
+        )
+        or 0
+    )
 
 
 def record_turn(

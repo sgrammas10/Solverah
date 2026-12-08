@@ -5,5 +5,6 @@
 - [Solverah_IP in the image](dockerignore-solverah-ip.md) — nothing runtime reads it since C5b; recommend .dockerignore exclusion, causal_graph stays
 - [G33 limiter 429 detail](g33-limiter-429-detail.md) — limiter 429s say RATE_LIMITED_DETAIL, must match apiError.ts fallback; baseline has no 429 step
 - [2026-10-02 idna outage](incident-2026-10-02-idna-oom.md) — probe path clean; idna error = negative-cached codec in a worker spawned under pressure
-- [Reflection wave-1 review](review-reflection-wave1.md) — S1/S2/S5 closed 12-07; thread starvation + per-user cap open before flag-on
+- [Reflection wave-1 review](review-reflection-wave1.md) — S1/S2/S5 closed 12-07; starvation closed in wave 2; pool test still open
+- [Reflection wave-2 review](review-reflection-wave2.md) — approved; per-user in-flight guard + httpx2 log pinning open before flag-on
 - [A36 reflection export + dashboard catch-up](contract-unledgered-dashboard-career-keys.md) — standing baseline since 12-07; 4 steps, two sources

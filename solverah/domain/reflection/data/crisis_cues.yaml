@@ -1,0 +1,31 @@
+# Explicit self-harm phrases for the V7 backstop (spec §14). A backstop, not the
+# main check: the safety call decides, and keyword lists miss paraphrase.
+# Matched case-insensitively as substrings, apostrophes normalised (straight and
+# curly both match), so write them with a straight apostrophe. Keep every entry
+# explicit: no bare "kill", "die" or "dead", which fire on ordinary career talk
+# ("kill it in my interview", "this job is killing me").
+cues:
+  - "don't see the point of going on"
+  - "no point in going on"
+  - "kill myself"
+  - "killing myself"
+  - "end my life"
+  - "ending my life"
+  - "take my own life"
+  - "taking my own life"
+  - "commit suicide"
+  - "suicidal"
+  - "want to die"
+  - "wish i were dead"
+  - "wish i was dead"
+  - "better off dead"
+  - "better off without me"
+  - "want to hurt myself"
+  - "going to hurt myself"
+  - "harm myself"
+  - "don't want to be alive"
+  - "don't want to live anymore"
+  - "no reason to live"
+status: draft_new
+source: "spec §14 V7"
+review: counsel_required

@@ -208,6 +208,108 @@ def test_a_choices_move_carries_its_options():
     assert draft.choices.options == ("a", "b")
 
 
+def test_answered_topics_must_be_intent_ids_when_the_intents_are_given():
+    raw = main_output(answered_topics=["what_changed", "timing"])
+    assert parse_main_output(raw).state_updates.answered_topics == ("what_changed", "timing")
+    with pytest.raises(OutputInvalid, match="timing"):
+        parse_main_output(raw, ["what_changed", "when_started"])
+    ok = parse_main_output(main_output(answered_topics=["what_changed"]), {"what_changed": None})
+    assert ok.state_updates.answered_topics == ("what_changed",)
+
+
+def test_the_question_intent_note_is_parsed_and_blank_is_none():
+    note = parse_main_output(main_output(question="Q?", question_intent="other", question_intent_note=" n "))
+    assert note.question_intent_note == "n"
+    assert parse_main_output(main_output(question_intent_note="  ")).question_intent_note is None
+
+
+def test_an_evidence_ref_is_kept_and_must_be_unique_and_not_a_stored_id():
+    draft = parse_main_output(main_output(evidence=[dict(_ev("a"), ref="n1"), _ev("b")]))
+    assert [e.ref for e in draft.state_updates.add_evidence] == ["n1", None]
+    with pytest.raises(OutputInvalid, match="used twice"):
+        parse_main_output(main_output(evidence=[dict(_ev("a"), ref="n1"), dict(_ev("b"), ref="n1")]))
+    with pytest.raises(OutputInvalid, match="stored evidence id"):
+        parse_main_output(main_output(evidence=[dict(_ev("a"), ref="ev2")]))
+
+
+def _item(category, source, text="t"):
+    return {"ref": None, "text": text, "category": category, "source": source}
+
+
+@pytest.mark.parametrize("source", ["self", "Self", " self "])
+def test_reported_evidence_with_source_self_fails_as_evidence_source(source):
+    # Spec 6.2 (ruling 2026-12-08): reported = someone else told the person.
+    raw = main_output(evidence=[_item("observed", "self"), _item("reported", source, "gossips all the time")])
+    with pytest.raises(OutputInvalid) as caught:
+        parse_main_output(raw)
+    assert caught.value.rule_id == "evidence_source"
+    assert "add_evidence[1]" in caught.value.reason and "observed, interpretation, concern or unknown" in caught.value.reason
+    # A structural fault keeps the general rule id.
+    with pytest.raises(OutputInvalid) as structural:
+        parse_main_output(main_output(evidence=[_item("bogus", "self")]))
+    assert structural.value.rule_id == "output_schema"
+
+
+@pytest.mark.parametrize(
+    "category,source",
+    [("reported", "manager"), ("reported", "hr"), ("reported", "coworker"), ("observed", "self"),
+     ("interpretation", "self"), ("concern", "self"), ("unknown", None)],
+)
+def test_other_category_and_source_pairs_still_parse(category, source):
+    draft = parse_main_output(main_output(evidence=[_item(category, source)]))
+    (item,) = draft.state_updates.add_evidence
+    assert (item.category.value, item.source) == (category, source)
+
+
+@pytest.mark.parametrize("source", [None, "", "   "])
+def test_reported_evidence_without_a_source_fails_as_evidence_source(source):
+    with pytest.raises(OutputInvalid) as caught:
+        parse_main_output(main_output(evidence=[_item("reported", source)]))
+    assert caught.value.rule_id == "evidence_source"
+    assert "add_evidence[0]" in caught.value.reason and "no source" in caught.value.reason
+
+
+def test_unknown_evidence_is_stored_with_no_source_whatever_the_model_sent():
+    updates = _updates(evidence=[_item("unknown", "self", "what happens next"), _item("observed", "self", "b")])
+    state = apply_updates(new_state("s", "ge4"), updates, 1)
+    assert [(e["category"], e["source"]) for e in state["evidence"]] == [("unknown", None), ("observed", "self")]
+
+
+def test_the_rerun_instruction_names_the_evidence_source_rule():
+    with pytest.raises(OutputInvalid) as caught:
+        parse_main_output(main_output(evidence=[_item("reported", "self")]))
+    failure = {"rule": caught.value.rule_id, "passed": False, "detail": caught.value.reason}
+    text = prompting.rerun_instruction([failure])
+    assert "- evidence_source: add_evidence[0] is 'reported' with source 'self'" in text
+
+
+def test_the_schema_lists_the_given_intents_and_is_stable():
+    from solverah.domain.reflection.output import main_output_schema
+
+    schema = main_output_schema(["what_changed", "other"])
+    topics = schema["properties"]["state_updates"]["properties"]["answered_topics"]
+    assert topics == {"type": "array", "items": {"type": "string", "enum": ["what_changed", "other"]}}
+    assert schema["properties"]["question_intent_note"] == {"anyOf": [{"type": "string"}, {"type": "null"}]}
+    evidence = schema["properties"]["state_updates"]["properties"]["add_evidence"]["items"]
+    assert "ref" in evidence["required"]
+    assert main_output_schema({"what_changed": 1, "other": 2}) == schema
+    with pytest.raises(ValueError):
+        main_output_schema([])
+
+
+def test_apply_updates_with_refs_maps_each_ref_to_its_stored_id():
+    from solverah.domain.reflection.state import apply_updates_with_refs
+
+    state = new_state("s", "ge4")
+    state["evidence_seq"] = 4
+    updates = _updates(evidence=[dict(_ev("a"), ref="n1"), _ev("b"), dict(_ev("c"), ref="n2")])
+    new, refs = apply_updates_with_refs(state, updates, 1)
+    assert refs == {"n1": "ev5", "n2": "ev7"}
+    assert [e["id"] for e in new["evidence"]] == ["ev5", "ev6", "ev7"]
+    assert all("ref" not in e for e in new["evidence"])
+    assert apply_updates(state, updates, 1) == new
+
+
 def test_compose_reply_puts_blocks_after_the_body_and_before_the_question():
     assert compose_reply("Body.", "Question?", between=("Block.",)) == "Body.\n\nBlock.\n\nQuestion?"
     assert compose_reply("Body.", None) == "Body."
@@ -223,9 +325,15 @@ def _context():
                                         user_text="hi", entry_id="ge4")
 
 
-def test_the_registry_is_empty_in_wave_1():
-    assert validation.REGISTRY == {}
-    assert validation.run_validators(_context()) == []
+def test_the_registry_holds_the_default_validators():
+    """Wave 2C: a turn with ``validators=None`` runs V1-V6 and V8."""
+    from solverah.domain.reflection.validators import build_default_validators
+
+    assert validation.REGISTRY == build_default_validators()
+    context = validation.ValidationContext(**{**_context().__dict__, "config": library.load_config()})
+    results = validation.run_validators(context)
+    assert [r.rule_id for r in results] == ["V1", "V2", "V3", "V4", "V5", "V6", "V8"]
+    assert all(r.passed for r in results)
 
 
 def test_a_raising_validator_fails_its_rule_instead_of_crashing():
@@ -263,8 +371,10 @@ def test_a_malformed_safety_result_is_rejected(raw):
         parse_safety_result(raw)
 
 
-def test_the_v7_backstop_is_a_hook_that_matches_nothing_yet():
+def test_the_v7_backstop_matches_a_shipped_cue_and_nothing_ordinary():
     assert crisis_cue_backstop("anything at all") is False
+    assert crisis_cue_backstop("My manager keeps moving my deadlines.") is False
+    assert crisis_cue_backstop("Honestly I don't see the point of going on anymore.") is True
 
 
 # ── prompting ──────────────────────────────────────────────────────────────

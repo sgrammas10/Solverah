@@ -36,9 +36,11 @@ service maps to a 503. Keys and model ids are read per call, never at import.
 
 The Reflection Engine (``reflection_engine_docs/``, 2026-12-07) adds a
 provider-neutral structured-output seam, :mod:`.structured`
-(``get_structured_llm``, ``FakeStructuredLLM``), and a per-call price table,
-:mod:`.pricing`. Wave 1 has no real adapter behind the seam, so it
-raises the same typed failure.
+(``get_structured_llm``, ``FakeStructuredLLM``), a per-call price table,
+:mod:`.pricing`, the OpenAI adapter behind the seam, :mod:`.openai_structured`
+(Responses API, strict JSON schema, ``max_retries=0``), and the D3 spend
+ledger, :mod:`.spend_ledger`. With no key the seam raises the same typed
+failure as the other clients.
 """
 
 from __future__ import annotations
@@ -72,6 +74,8 @@ __all__ = [
     "StructuredLLM",
     "StructuredResult",
     "Usage",
+    "call_role",
+    "current_call_role",
     "default_agent_model",
     "default_research_model",
     "default_scorer_model",
@@ -287,6 +291,8 @@ from .structured import (  # noqa: E402
     StructuredLLM,
     StructuredResult,
     Usage,
+    call_role,
+    current_call_role,
     get_structured_llm,
     reflection_model,
     reflection_safety_model,

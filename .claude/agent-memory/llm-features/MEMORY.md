@@ -7,3 +7,7 @@
 - [PDF text extraction](pdf-text-extraction.md) — Read can't render PDFs here; pdftotext -enc UTF-8 (no -layout) for verbatim transcription
 - [Reflection Engine wave 1](reflection-engine-wave1.md) — M1 skeleton + review fixes 2026-12-07: stub seams, DTO names vs D-01 guard, pool sizing, how tests patch
 - [Reflection models + pricing](reflection-models-and-pricing.md) — D1 model ids/efforts/env vars, D3 price table and Usage token conventions
+- [Reflection wave 2A adapter + ledger](reflection-wave2a-adapter-ledger.md) — Responses API, D3 ledger ($0.263), IPv4-only client fixed the 20-48 s cold first call
+- [Reflection prompt caching](reflection-prompt-caching.md) — GPT-6.2 caches only at boundaries; explicit breakpoints on 3 blocks; writes cost 1.25x
+- [Reflection wave 2B validators](reflection-wave2b-validators.md) — V1-V8 registry default; V3 amended categories; note field, intent-id topics, refs
+- [Reflection E4 runs](reflection-wave2c-m2-run.md) — 2C + fix re-run transcripts, spend, open: claims bullet vs amended V3, unknown/self

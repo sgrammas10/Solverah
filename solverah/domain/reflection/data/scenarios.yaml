@@ -586,6 +586,10 @@ scenarios:
     status: approved_example
     source: scenario4/scenario4.pdf, §4 scenario 11 ("I’m getting a new manager and don’t know what to
       expect"), Closing / practical perspective
+    retrieve: false
+    retrieve_note: 'Kept out of retrieval (spec 21.7, wave 2, 2026-12-07). The sentence "Your new manager
+      hasn’t given you a reason to believe your position is at risk" states there is no evidence of risk,
+      which C5 forbids, and the model would copy it. The text is kept verbatim for Julie''s review at M10.'
     text: One thing worth considering is that while your past experiences can help you recognize potential
       challenges, they don’t have to determine how you approach this new relationship. Right now, there
       are more unknowns than facts. Your new manager hasn’t given you a reason to believe your position

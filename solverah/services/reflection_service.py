@@ -31,6 +31,10 @@ safety (5 s, retried: 10 s) in parallel with main (8 s) -> 10 s; S2 re-run
 plus the two short DB phases. No transaction is open while a model call runs:
 the read phase commits before the calls and the write phase starts after them.
 
+LOAD CAPS. Before any model call: a per-user daily cap on model-backed turns
+(429 ``reflection_daily_limit``) and a per-worker cap on turns answered at once
+(503 ``reflection_busy``, never a wait). Neither writes anything.
+
 CONCURRENCY. ``(session_id, turn_number)`` is unique. Two turns racing on one
 session both compute from the same state; the second insert loses and is
 answered 409, so stale state never overwrites fresh state.
@@ -39,15 +43,17 @@ answered 409, so stale state never overwrites fresh state.
 from __future__ import annotations
 
 import concurrent.futures
+import contextlib
 import contextvars
 import copy
+import datetime
 import logging
 import os
 import threading
 import time
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 from sqlalchemy.exc import IntegrityError
 
@@ -55,11 +61,11 @@ from solverah.domain.reflection import library, prompting
 from solverah.domain.reflection import safety as safety_rules
 from solverah.domain.reflection import validation
 from solverah.domain.reflection.output import (
-    MAIN_OUTPUT_SCHEMA,
     MainOutput,
     OutputInvalid,
     StateUpdates,
     compose_reply,
+    main_output_schema,
     parse_main_output,
 )
 from solverah.domain.reflection.safety import SafetyResult, parse_safety_result
@@ -72,19 +78,26 @@ from solverah.domain.reflection.vocab import (
     SafetyLevel,
     parse_enum,
 )
-from solverah.errors import ConflictError, NotFoundError, ValidationError
+from solverah.errors import ApiError, ConflictError, NotFoundError, ValidationError
 from solverah.infra import llm
 from solverah.repositories import reflection_repository
 
 __all__ = [
+    "DAILY_TURN_CAP_VAR",
+    "DEFAULT_DAILY_TURN_CAP",
+    "DEFAULT_MAX_CONCURRENT_TURNS",
     "ENABLED_VAR",
     "MAIN_CALL_TIMEOUT_SECONDS",
+    "MAX_CONCURRENT_TURNS_VAR",
     "MIN_RERUN_SECONDS",
+    "ReflectionBusyError",
+    "ReflectionDailyLimitError",
     "SAFETY_CALL_TIMEOUT_SECONDS",
     "SafetyCheckUnavailable",
     "TURN_BUDGET_SECONDS",
     "classify_safety",
     "current_config",
+    "daily_turn_cap",
     "reflection_enabled",
     "start_session",
     "take_turn",
@@ -145,6 +158,106 @@ def _executor() -> concurrent.futures.ThreadPoolExecutor:
                 max_workers=_POOL_WORKERS, thread_name_prefix="reflection"
             )
         return _pool
+
+
+# ── load caps (wave 1 review S3/S4, built in wave 2) ────────────────────────
+
+#: Turns answered at once in ONE worker process. A full house fails fast with
+#: a 503 (``reflection_busy``) rather than queueing: a queued turn would spend
+#: its 24-second budget waiting, then still hold a gunicorn thread. Default 3
+#: (3 turns x 4 calls = 12 of the pool's 32 workers; the other 5 request
+#: threads stay free for the rest of the app). ``SOLVERAH_REFLECTION_MAX_CONCURRENT_TURNS``
+#: overrides it; read once per process, on the first turn.
+MAX_CONCURRENT_TURNS_VAR = "SOLVERAH_REFLECTION_MAX_CONCURRENT_TURNS"
+DEFAULT_MAX_CONCURRENT_TURNS = 3
+
+#: ASSUMPTION (wave 2): model-backed turns one person may take per UTC day.
+#: Far above a real conversation (the tested ones run under 10 turns); it bounds
+#: one account's daily spend. M4 measures the per-turn cost. A label-only
+#: start (turn 0, no model call) does not count. ``SOLVERAH_REFLECTION_DAILY_TURN_CAP``
+#: overrides it; read per request.
+DAILY_TURN_CAP_VAR = "SOLVERAH_REFLECTION_DAILY_TURN_CAP"
+DEFAULT_DAILY_TURN_CAP = 100
+
+
+class ReflectionBusyError(ApiError):
+    """Every turn slot in this worker is taken. Nothing was written or spent."""
+
+    status = 503
+    title = "Reflection busy"
+    code = "reflection_busy"
+    #: A load state, not a fault: WARNING (logged once by ``_turn_slot`` too),
+    #: not the ERROR a 5xx gets by default.
+    log_level = logging.WARNING
+
+
+class ReflectionDailyLimitError(ApiError):
+    """The person has used today's turns. Nothing was written or spent."""
+
+    status = 429
+    title = "Daily limit reached"
+    code = "reflection_daily_limit"
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = (os.environ.get(name) or "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        value = 0
+    if value < 1:
+        logger.warning("%s=%r is not a positive integer; using %d", name, raw, default)
+        return default
+    return value
+
+
+_slots: Optional[threading.BoundedSemaphore] = None
+_slots_lock = threading.Lock()
+
+
+def _turn_slots() -> threading.BoundedSemaphore:
+    global _slots
+    with _slots_lock:
+        if _slots is None:
+            _slots = threading.BoundedSemaphore(
+                _env_int(MAX_CONCURRENT_TURNS_VAR, DEFAULT_MAX_CONCURRENT_TURNS)
+            )
+        return _slots
+
+
+@contextlib.contextmanager
+def _turn_slot() -> Iterator[None]:
+    """Hold one turn slot for the block, or raise :class:`ReflectionBusyError` at once."""
+    slots = _turn_slots()
+    if not slots.acquire(blocking=False):
+        logger.warning("reflection turn refused: every turn slot in this worker is busy")
+        raise ReflectionBusyError(detail="Too many conversations are being answered right now. Try again in a moment.")
+    try:
+        yield
+    finally:
+        slots.release()
+
+
+def daily_turn_cap() -> int:
+    return _env_int(DAILY_TURN_CAP_VAR, DEFAULT_DAILY_TURN_CAP)
+
+
+def _check_daily_cap(user_id: int) -> None:
+    """Raise :class:`ReflectionDailyLimitError` once today's (UTC) turns reach the cap.
+
+    Counted before the turn, so two turns racing at the cap may both pass: the
+    cap can be exceeded by the number of turns one person runs at once.
+    """
+    now = datetime.datetime.now(datetime.timezone.utc)
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    used = reflection_repository.count_user_turns_since(user_id, midnight)
+    reflection_repository.commit()  # end the read transaction before any model call
+    if used >= daily_turn_cap():
+        raise ReflectionDailyLimitError(
+            detail="You've reached today's limit for these conversations. You can continue tomorrow."
+        )
 
 
 def reflection_enabled() -> bool:
@@ -208,6 +321,7 @@ class _CallLog:
             "latency_ms": None,
             "input_tokens": None,
             "cached_input_tokens": None,
+            "cache_write_tokens": None,
             "output_tokens": None,
             "reasoning_tokens": None,
             "cost_usd": None,
@@ -224,7 +338,9 @@ class _CallLog:
             self._entries.append(entry)
         started = time.monotonic()
         try:
-            result = fn()
+            # The role labels the spend-ledger line (decision D3).
+            with llm.call_role(entry["role"]):
+                result = fn()
         except BaseException as exc:
             with self._lock:
                 entry["status"] = "error"
@@ -312,12 +428,15 @@ class _Turn:
         user_text: str,
         safety_check: SafetyCheck,
         validators: Optional[Mapping[str, validation.Validator]],
+        first_text: Optional[str] = None,
     ) -> None:
         self.client = client
         self.config = config
         self.state = state
         self.history = history
         self.user_text = user_text
+        self.first_text = first_text
+        self._context: Optional[Dict[str, Any]] = None
         self.safety_check = safety_check
         self.validators = validators
         self.log = _CallLog()
@@ -342,25 +461,45 @@ class _Turn:
         future = _executor().submit(context.run, self.log.call, entry, fn)
         return _Pending(future, entry, timeout, submitted)
 
+    def _main_context(self) -> Dict[str, Any]:
+        """Retrieval and the rendered context blocks, once per turn: the state
+        does not change between a turn's main call and its re-runs."""
+        if self._context is None:
+            entry = self.state.get("entry_id")
+            label = self.config.interface_text.get(entry).text if entry in self.config.interface_text else None
+            # The person's words so far: the keyword fallback's query when no
+            # hypothesis exists yet.
+            said = [self.first_text] + [t.get("user_text") for t in self.history] + [self.user_text]
+            query = " ".join(t for t in said if t)
+            retrieved = library.retrieve_scenarios(self.config, self.state, query)
+            self._context = {
+                "entry_label": label,
+                "first_text": self.first_text,
+                "scenarios": prompting.scenario_records(retrieved, self.config.situation_tags),
+                "index": prompting.scenario_index(library.entry_scenarios(self.config, entry)),
+                "activities": prompting.activity_rows(library.allowed_activities(self.config, entry)),
+                "question_intents": list(self.config.question_intents.values()),
+            }
+        return self._context
+
     def _submit_main(self, role: str, instructions: Sequence[str]) -> _Pending:
-        entry = self.state.get("entry_id")
-        label = self.config.interface_text.get(entry).text if entry in self.config.interface_text else None
         messages = prompting.build_main_messages(
             state=self.state,
             history=self.history,
             user_text=self.user_text,
-            entry_label=label,
             instructions=instructions,
+            **self._main_context(),
         )
         timeout = min(MAIN_CALL_TIMEOUT_SECONDS, self.remaining())
         effort = llm.REFLECTION_REASONING_EFFORT
+        schema = main_output_schema(self.config.question_intents)
         return self._submit(
             role,
             self.main_model,
             effort,
             timeout,
             lambda: self.client.complete_json(
-                messages, MAIN_OUTPUT_SCHEMA, self.main_model, timeout, effort
+                messages, schema, self.main_model, timeout, effort
             ),
         )
 
@@ -368,7 +507,7 @@ class _Turn:
         """Wait for one main call; parse it and run the validators on it."""
         try:
             result = pending.future.result(timeout=pending.wait_seconds())
-            draft = parse_main_output(result.data)
+            draft = parse_main_output(result.data, self.config.question_intents)
         except llm.LLMProviderUnavailable:
             raise
         except OutputInvalid as exc:
@@ -621,10 +760,14 @@ def _run_turn(
     last = reflection_repository.last_turn_number(sid)
     turn_number = 1 if last is None else last + 1
     state["turn"] = turn_number - 1
-    history = [
-        {"user_text": t.user_text, "reply": t.reply}
-        for t in reflection_repository.list_turns(sid, limit=prompting.MAX_HISTORY_TURNS)
-    ]
+    recent = reflection_repository.list_turns(sid, limit=prompting.MAX_HISTORY_TURNS)
+    history = [{"user_text": t.user_text, "reply": t.reply} for t in recent]
+    # The person's first words, once they have scrolled out of the bounded
+    # history: the entry context keeps them (spec 7.1).
+    first_text = None
+    first = reflection_repository.first_user_turn(sid)
+    if first is not None and (not recent or first[0] < recent[0].turn_number):
+        first_text = first[1][: prompting.MAX_HISTORY_MESSAGE_CHARS]
     reflection_repository.commit()
 
     outcome = _Turn(
@@ -635,6 +778,7 @@ def _run_turn(
         user_text=user_text,
         safety_check=safety_check or classify_safety,
         validators=validators,
+        first_text=first_text,
     ).run()
 
     # Write phase.
@@ -689,6 +833,8 @@ def start_session(
     Raises:
         ValidationError: unknown entry, or neither an entry nor any text.
         LLMProviderUnavailable: no provider; raised before anything is written.
+        ReflectionDailyLimitError: (with text) today's turns are used up.
+        ReflectionBusyError: (with text) every turn slot in this worker is taken.
     """
     entry = parse_enum(EntryId, entry_id) if entry_id is not None else None
     if entry_id is not None and entry is None:
@@ -707,6 +853,15 @@ def start_session(
     client = llm.get_structured_llm()
     config = current_config()
 
+    if text is None:
+        # A label-only start makes no model call: no slot, and not counted.
+        return _open_session(user_id, entry, None, client, config, safety_check, validators)
+    _check_daily_cap(user_id)
+    with _turn_slot():
+        return _open_session(user_id, entry, text, client, config, safety_check, validators)
+
+
+def _open_session(user_id, entry, text, client, config, safety_check, validators) -> Dict[str, Any]:
     session = reflection_repository.create_session(user_id, entry.value if entry else None)
     state = new_state(str(session.id), entry.value if entry else None)
 
@@ -761,15 +916,20 @@ def take_turn(
         ValidationError: empty text, or longer than ``MAX_USER_TEXT_CHARS``.
         ConflictError: another turn on this session won the race.
         LLMProviderUnavailable: no provider; raised before anything is written.
+        ReflectionDailyLimitError: today's turns are used up; nothing written.
+        ReflectionBusyError: every turn slot in this worker is taken; nothing written.
     """
     text = _clean_text(user_text, "text")
     client = llm.get_structured_llm()
-    return _run_turn(
-        user_id,
-        session_id,
-        text,
-        client=client,
-        config=current_config(),
-        safety_check=safety_check,
-        validators=validators,
-    )
+    config = current_config()
+    _check_daily_cap(user_id)
+    with _turn_slot():
+        return _run_turn(
+            user_id,
+            session_id,
+            text,
+            client=client,
+            config=config,
+            safety_check=safety_check,
+            validators=validators,
+        )

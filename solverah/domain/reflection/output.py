@@ -1,7 +1,10 @@
 """The main-call output contract (spec section 7.2) and its parser.
 
-:data:`MAIN_OUTPUT_SCHEMA` is what the service hands the provider's
-structured-output mode. :func:`parse_main_output` is what the service trusts:
+:func:`main_output_schema` is what the service hands the provider's
+structured-output mode; it is built from the question-intent ids in config, so
+``answered_topics`` is an enum of those ids (wave 2C ruling: an answered topic
+is named with the same id a question is, so V2 compares like with like).
+:func:`parse_main_output` is what the service trusts:
 structured-output modes differ in how strictly they hold to a schema, so the
 answer is parsed and checked here whatever the provider claims. A draft that
 fails here is treated like a draft that fails a validator -- re-run once with
@@ -13,7 +16,20 @@ What is rejected here is STRUCTURE, not conduct:
   assertion, user intent, manager-discussion status or reflection status;
 * ``ask`` combined with ``close`` (section 7.3 forbids it);
 * a ``choices`` move with no options, or options with no ``choices`` move;
-* nothing to send (empty body and no question).
+* nothing to send (empty body and no question);
+* an ``answered_topics`` id that is not a question intent (when the parser is
+  given the intents);
+* two new evidence items with the same ``ref``, or a ``ref`` shaped like a
+  stored evidence id (``ev3``), which a claim could not tell apart;
+* a ``reported`` evidence item whose source is ``self`` (section 6.2:
+  reported means someone else told the person). This one fails with rule id
+  ``evidence_source`` instead of ``output_schema``, so the re-run
+  instruction names it (2026-12-08 ruling).
+
+Each new evidence item carries a ``ref`` the model chooses (``n1``, ``n2``):
+a claim in the same draft cites the new item by that ref, because its stored
+id (``ev<n>``) is only assigned when the update is applied
+(``state.apply_updates_with_refs`` returns the ref -> id map).
 
 Conduct rules -- one question (V1), no repeats (V2), grounding (V3) and the
 rest -- are validators (``validation.py``, filled in wave 2).
@@ -21,8 +37,10 @@ rest -- are validators (``validation.py``, filled in wave 2).
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from functools import lru_cache
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from .vocab import (
     ClaimAssertion,
@@ -35,17 +53,18 @@ from .vocab import (
 )
 
 __all__ = [
+    "EVIDENCE_SOURCE_RULE",
     "Choices",
     "Claim",
     "EvidenceUpdate",
     "HypothesisUpdate",
-    "MAIN_OUTPUT_SCHEMA",
     "MainOutput",
     "ManagerDiscussionUpdate",
     "OutputInvalid",
     "PriorityUpdate",
     "StateUpdates",
     "compose_reply",
+    "main_output_schema",
     "parse_main_output",
 ]
 
@@ -60,143 +79,190 @@ def _nullable(schema: Dict[str, Any]) -> Dict[str, Any]:
     return {"anyOf": [schema, {"type": "null"}]}
 
 
+def _enum(values: List[str]) -> Dict[str, Any]:
+    # Every enum states its type: the portable strict-mode shape.
+    return {"type": "string", "enum": values}
+
+
 _STRING = {"type": "string"}
 _STRING_LIST = {"type": "array", "items": _STRING}
 
-#: JSON Schema (2020-12) equivalent to section 7.2. Every property is required
-#: and nullable fields say so, which is the shape strict structured-output modes
-#: need; wave 2's adapter may translate it for its provider.
-MAIN_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "type": "object",
-    "additionalProperties": False,
-    "required": [
-        "state_updates",
-        "moves",
-        "body",
-        "question",
-        "question_intent",
-        "choices",
-        "claims",
-        "activity_mention",
-    ],
-    "properties": {
-        "state_updates": {
-            "type": "object",
-            "additionalProperties": False,
-            "required": [
-                "add_evidence",
-                "remove_evidence",
-                "add_priorities",
-                "manager_discussion",
-                "user_intent",
-                "scenario_hypotheses",
-                "situation_tags",
-                "answered_topics",
-                "reflection_status",
-            ],
-            "properties": {
-                "add_evidence": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "additionalProperties": False,
-                        "required": ["text", "category", "source"],
-                        "properties": {
-                            "text": _STRING,
-                            "category": {"enum": [c.value for c in EvidenceCategory]},
-                            "source": _nullable(_STRING),
-                        },
-                    },
-                },
-                "remove_evidence": _STRING_LIST,
-                "add_priorities": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "additionalProperties": False,
-                        "required": ["text", "sensitive"],
-                        "properties": {"text": _STRING, "sensitive": {"type": "boolean"}},
-                    },
-                },
-                "manager_discussion": _nullable(
-                    {
-                        "type": "object",
-                        "additionalProperties": False,
-                        "required": ["status", "summary"],
-                        "properties": {
-                            "status": {"enum": [s.value for s in ManagerDiscussionStatus]},
-                            "summary": _nullable(_STRING),
-                        },
-                    }
-                ),
-                "user_intent": _nullable({"enum": [i.value for i in UserIntent]}),
-                "scenario_hypotheses": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "additionalProperties": False,
-                        "required": ["scenario_id", "weight"],
-                        "properties": {
-                            "scenario_id": _STRING,
-                            "weight": {"type": "number", "minimum": 0, "maximum": 1},
-                        },
-                    },
-                },
-                "situation_tags": _STRING_LIST,
-                "answered_topics": _STRING_LIST,
-                "reflection_status": _nullable({"enum": [s.value for s in ReflectionStatus]}),
-            },
-        },
-        "moves": {
-            "type": "array",
-            "minItems": 1,
-            "items": {"enum": [m.value for m in Move]},
-        },
-        "body": _STRING,
-        "question": _nullable(_STRING),
-        "question_intent": _nullable(_STRING),
-        "choices": _nullable(
-            {
+#: A ``ref`` may not look like a stored evidence id, or a claim citing it
+#: would be ambiguous.
+_STORED_ID = re.compile(r"^ev\d+$", re.IGNORECASE)
+
+#: The rule id a ``reported``/``self`` evidence item fails with (spec 6.2):
+#: re-runnable, named in the re-run instruction like a validator.
+EVIDENCE_SOURCE_RULE = "evidence_source"
+_SELF_SOURCE = "self"
+
+
+def main_output_schema(question_intents: Iterable[str]) -> Dict[str, Any]:
+    """JSON Schema (2020-12) equivalent to section 7.2 for these intent ids.
+
+    *question_intents* is the config's intent list (ids, or the mapping keyed
+    by id). The shape is what strict structured-output modes accept unchanged:
+    every property required, nullable fields as ``anyOf [..., null]``,
+    ``additionalProperties: false`` on every object, and every enum typed.
+    ``tests/reflection`` pins the conformance against the adapter's
+    strict-mode checker in ``infra/llm``.
+
+    The same ids always give an equal schema (memoised), so the adapter's
+    schema-hash cache key is stable while the intents file is.
+
+    Raises:
+        ValueError: no intent ids.
+    """
+    ids = tuple(question_intents)
+    if not ids:
+        raise ValueError("the main output schema needs at least one question intent")
+    return _schema(ids)
+
+
+@lru_cache(maxsize=4)
+def _schema(intent_ids: Tuple[str, ...]) -> Dict[str, Any]:
+    return _build_schema(list(intent_ids))
+
+
+def _build_schema(intent_ids: List[str]) -> Dict[str, Any]:
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": [
+            "state_updates",
+            "moves",
+            "body",
+            "question",
+            "question_intent",
+            "question_intent_note",
+            "choices",
+            "claims",
+            "activity_mention",
+        ],
+        "properties": {
+            "state_updates": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["prompt", "options", "multi"],
+                "required": [
+                    "add_evidence",
+                    "remove_evidence",
+                    "add_priorities",
+                    "manager_discussion",
+                    "user_intent",
+                    "scenario_hypotheses",
+                    "situation_tags",
+                    "answered_topics",
+                    "reflection_status",
+                ],
                 "properties": {
-                    "prompt": _STRING,
-                    "options": _STRING_LIST,
-                    "multi": {"type": "boolean"},
-                },
-            }
-        ),
-        "claims": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "required": ["text", "evidence_ids", "asserted_as"],
-                "properties": {
-                    "text": _STRING,
-                    "evidence_ids": _STRING_LIST,
-                    "asserted_as": {"enum": [a.value for a in ClaimAssertion]},
+                    "add_evidence": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["ref", "text", "category", "source"],
+                            "properties": {
+                                "ref": _STRING,
+                                "text": _STRING,
+                                "category": _enum([c.value for c in EvidenceCategory]),
+                                "source": _nullable(_STRING),
+                            },
+                        },
+                    },
+                    "remove_evidence": _STRING_LIST,
+                    "add_priorities": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["text", "sensitive"],
+                            "properties": {"text": _STRING, "sensitive": {"type": "boolean"}},
+                        },
+                    },
+                    "manager_discussion": _nullable(
+                        {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["status", "summary"],
+                            "properties": {
+                                "status": _enum([s.value for s in ManagerDiscussionStatus]),
+                                "summary": _nullable(_STRING),
+                            },
+                        }
+                    ),
+                    "user_intent": _nullable(_enum([i.value for i in UserIntent])),
+                    "scenario_hypotheses": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "required": ["scenario_id", "weight"],
+                            "properties": {
+                                "scenario_id": _STRING,
+                                "weight": {"type": "number", "minimum": 0, "maximum": 1},
+                            },
+                        },
+                    },
+                    "situation_tags": _STRING_LIST,
+                    "answered_topics": {"type": "array", "items": _enum(intent_ids)},
+                    "reflection_status": _nullable(_enum([s.value for s in ReflectionStatus])),
                 },
             },
+            "moves": {
+                "type": "array",
+                "minItems": 1,
+                "items": _enum([m.value for m in Move]),
+            },
+            "body": _STRING,
+            "question": _nullable(_STRING),
+            "question_intent": _nullable(_STRING),
+            "question_intent_note": _nullable(_STRING),
+            "choices": _nullable(
+                {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["prompt", "options", "multi"],
+                    "properties": {
+                        "prompt": _STRING,
+                        "options": _STRING_LIST,
+                        "multi": {"type": "boolean"},
+                    },
+                }
+            ),
+            "claims": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": ["text", "evidence_ids", "asserted_as"],
+                    "properties": {
+                        "text": _STRING,
+                        "evidence_ids": _STRING_LIST,
+                        "asserted_as": _enum([a.value for a in ClaimAssertion]),
+                    },
+                },
+            },
+            "activity_mention": _nullable(_STRING),
         },
-        "activity_mention": _nullable(_STRING),
-    },
-}
+    }
 
 
 class OutputInvalid(ValueError):
     """The model's answer does not satisfy section 7.2.
 
     ``rule_id`` is what the re-run instruction names and what the turn log
-    records, in the same slot a failed validator's rule id goes.
+    records, in the same slot a failed validator's rule id goes:
+    ``output_schema`` for a structural fault, :data:`EVIDENCE_SOURCE_RULE` for
+    a ``reported`` item whose source is ``self``.
     """
 
     rule_id = "output_schema"
 
-    def __init__(self, reason: str) -> None:
+    def __init__(self, reason: str, rule_id: Optional[str] = None) -> None:
         super().__init__(reason)
         self.reason = reason
+        if rule_id is not None:
+            self.rule_id = rule_id
 
 
 @dataclass(frozen=True)
@@ -204,6 +270,9 @@ class EvidenceUpdate:
     text: str
     category: EvidenceCategory
     source: Optional[str]
+    #: The model's temporary id for this item, so a claim in the same draft can
+    #: cite it before it has a stored id. Never stored in the state.
+    ref: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -266,6 +335,9 @@ class MainOutput:
     choices: Optional[Choices] = None
     claims: Tuple[Claim, ...] = field(default_factory=tuple)
     activity_mention: Optional[str] = None
+    #: What an ``other`` question asks about (Appendix C: "Requires a short
+    #: note"). V2 fails ``other`` without one and logs it.
+    question_intent_note: Optional[str] = None
 
     @property
     def reply_text(self) -> str:
@@ -336,23 +408,61 @@ def _unique_strings(value: Any, where: str) -> Tuple[str, ...]:
     return tuple(out)
 
 
-def _parse_state_updates(raw: Any) -> StateUpdates:
+def _check_evidence_source(index: int, category: EvidenceCategory, source: Optional[str]) -> None:
+    """Section 6.2: ``reported`` is what someone else told the person, so its
+    source is that someone. The person's own account is ``observed``,
+    ``interpretation``, ``concern`` or ``unknown``."""
+    if category is not EvidenceCategory.REPORTED:
+        return
+    cleaned = (source or "").strip().casefold()
+    if not cleaned:
+        raise OutputInvalid(
+            "add_evidence[%d] is 'reported' with no source. 'reported' needs the person who told them "
+            "as its source (for example manager, hr, coworker)." % index,
+            rule_id=EVIDENCE_SOURCE_RULE,
+        )
+    if cleaned == _SELF_SOURCE:
+        raise OutputInvalid(
+            "add_evidence[%d] is 'reported' with source 'self'. 'reported' is only for what someone "
+            "else told the person, with that person as the source (for example manager, hr, coworker). "
+            "The person's own account is observed, interpretation, concern or unknown." % index,
+            rule_id=EVIDENCE_SOURCE_RULE,
+        )
+
+
+def _parse_state_updates(raw: Any, intent_ids: Optional[frozenset] = None) -> StateUpdates:
     if raw is None:
         return StateUpdates()
     raw = _object(raw, "state_updates")
 
     evidence = []
+    refs: List[str] = []
     for index, item in enumerate(_list(raw.get("add_evidence"), "add_evidence")):
         item = _object(item, "add_evidence[%d]" % index)
+        ref = _optional_text(item.get("ref"), "add_evidence[%d].ref" % index)
+        if ref is not None:
+            _require(
+                not _STORED_ID.match(ref),
+                "add_evidence[%d].ref %r looks like a stored evidence id; use a ref such as n1" % (index, ref),
+            )
+            _require(ref not in refs, "add_evidence[%d].ref %r is used twice" % (index, ref))
+            refs.append(ref)
+        category = _member(EvidenceCategory, item.get("category"), "add_evidence[%d].category" % index)
+        source = _optional_text(item.get("source"), "add_evidence[%d].source" % index)
+        _check_evidence_source(index, category, source)
         evidence.append(
             EvidenceUpdate(
                 text=_text(item.get("text"), "add_evidence[%d].text" % index),
-                category=_member(
-                    EvidenceCategory, item.get("category"), "add_evidence[%d].category" % index
-                ),
-                source=_optional_text(item.get("source"), "add_evidence[%d].source" % index),
+                category=category,
+                source=source,
+                ref=ref,
             )
         )
+
+    answered = _unique_strings(raw.get("answered_topics"), "answered_topics")
+    if intent_ids is not None:
+        unknown = [topic for topic in answered if topic not in intent_ids]
+        _require(not unknown, "answered_topics must be question-intent ids; unknown: %s" % ", ".join(unknown))
 
     priorities = []
     for index, item in enumerate(_list(raw.get("add_priorities"), "add_priorities")):
@@ -405,7 +515,7 @@ def _parse_state_updates(raw: Any) -> StateUpdates:
         user_intent=user_intent,
         scenario_hypotheses=tuple(hypotheses),
         situation_tags=_unique_strings(raw.get("situation_tags"), "situation_tags"),
-        answered_topics=_unique_strings(raw.get("answered_topics"), "answered_topics"),
+        answered_topics=answered,
         reflection_status=reflection_status,
     )
 
@@ -452,8 +562,12 @@ def _parse_claims(raw: Any) -> Tuple[Claim, ...]:
     return tuple(claims)
 
 
-def parse_main_output(raw: Any) -> MainOutput:
+def parse_main_output(raw: Any, question_intents: Optional[Iterable[str]] = None) -> MainOutput:
     """Parse and structurally validate one main-call answer.
+
+    *question_intents* (ids, or the config mapping keyed by id), when given,
+    is the closed list ``answered_topics`` must come from. The service always
+    gives it; without it any string is kept.
 
     Raises:
         OutputInvalid: the answer does not satisfy section 7.2; the message says
@@ -472,8 +586,9 @@ def parse_main_output(raw: Any) -> MainOutput:
         _require(choices is None or not choices.options, "choices given without a choices move")
         choices = None
 
+    intent_ids = frozenset(question_intents) if question_intents is not None else None
     return MainOutput(
-        state_updates=_parse_state_updates(raw.get("state_updates")),
+        state_updates=_parse_state_updates(raw.get("state_updates"), intent_ids),
         moves=moves,
         body=body.strip(),
         question=question,
@@ -481,4 +596,8 @@ def parse_main_output(raw: Any) -> MainOutput:
         choices=choices,
         claims=_parse_claims(raw.get("claims")),
         activity_mention=_optional_text(raw.get("activity_mention"), "activity_mention"),
+        question_intent_note=(
+            _optional_text(raw.get("question_intent_note"), "question_intent_note") or ""
+        )[:_MAX_ITEM_CHARS]
+        or None,
     )

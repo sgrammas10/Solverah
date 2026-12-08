@@ -11,7 +11,8 @@ from solverah.infra import llm
 from solverah.infra.llm import FakeStructuredLLM, StructuredResult, Usage, estimate_cost_usd
 
 
-def test_without_an_adapter_the_seam_raises_the_typed_failure():
+def test_without_a_key_the_seam_raises_the_typed_failure(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(llm.LLMProviderUnavailable):
         llm.get_structured_llm()
 

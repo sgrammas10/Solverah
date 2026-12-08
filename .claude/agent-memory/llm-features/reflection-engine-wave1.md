@@ -9,10 +9,9 @@ Wave 1A (M1 skeleton) built 2026-12-07, uncommitted at hand-off; spec is
 `reflection_engine_docs/REFLECTION_ENGINE_BUILD_SPEC.md` §21. llm-features owns the engine.
 
 Seams later waves fill (each is a deliberate stub, not a bug):
-- `infra/llm/structured.get_structured_llm()` always raises `LLMProviderUnavailable` -> routes 503. Wave 2 adds the real adapter; callers don't change.
+- FILLED in wave 2A: `get_structured_llm()` returns the real adapter when `OPENAI_API_KEY` is set, and `prompting.SYSTEM_PROMPT` is Appendix A (see [[reflection-wave2a-adapter-ledger]]). Tests must `delenv OPENAI_API_KEY` before falling through to the real seam.
 - `reflection_service.classify_safety` raises `SafetyCheckUnavailable`, so EVERY turn logs "safety check failed twice" and runs at S1 with `safety_check_failed=true`. Wave 4 writes the Appendix B call. Expected noise until then.
-- `domain/reflection/safety.crisis_cue_backstop` (V7) returns False; `validation.REGISTRY` is empty (wave 2 registers V1-V8 via `validation.register`).
-- `prompting.PLACEHOLDER_SYSTEM_PROMPT` is a placeholder; Appendix A is wave 2.
+- FILLED in waves 2B/2C: V7 reads `data/crisis_cues.yaml`; `validation.REGISTRY` holds V1-V6, V8 (see [[reflection-wave2b-validators]]).
 
 **Why:** provider/model choice (D1) and the safety prompt were out of M1's scope; the control flow (parallel safety+main, S2/S3, re-run, fallback, 24 s budget) is complete.
 

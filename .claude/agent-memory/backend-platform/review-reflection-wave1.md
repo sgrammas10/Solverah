@@ -15,10 +15,10 @@ Re-checked the same day after llm-features applied the fixes.
   Waits run from submit time. The pool is created lazily. The first S2 draft is marked `disposition: discarded_s2`.
 - S5: `test_both_routes_share_one_rate_limit_bucket` pins `30 per minute;500 per day`.
 
-**Still open before flag-on:**
-- Thread starvation: a turn holds one of the 8 request threads for up to about 25 s. No per-worker semaphore exists.
-- No per-USER spend cap. The limiter is keyed on IP only.
-- `_POOL_WORKERS` duplicates gunicorn's `threads = 8` by hand, and no test ties the two together.
+**Status after wave 2 (see [[review-reflection-wave2]]):**
+- Thread starvation is CLOSED by a 3-slot per-worker semaphore that answers 503 when full.
+- The per-USER spend cap is PARTLY closed. A daily cap of 100 turns exists, but there is no per-user in-flight guard.
+- `_POOL_WORKERS` still has no test tying it to gunicorn `threads`. Queued for wave 4.
 
 **Why:** gthread `timeout=30` does not kill slow requests (see [[gunicorn-26-timeout-semantics]]). On a 1-worker
 Starter instance, thread starvation is the real risk at request time.

@@ -1548,7 +1548,7 @@ export interface paths {
          * Start a Guided Entry conversation
          * @description Opens a conversation from an entry, from typed text, or both. With `first_text`, the text is answered as turn 1. With only `entry_id`, the entry's opener is returned as turn 0.
          *
-         *     404 while the feature is switched off. 503 (`provider_unavailable`) when no model provider is configured; nothing is written.
+         *     404 while the feature is switched off. 503 (`provider_unavailable`) when no model provider is configured; nothing is written. With `first_text`: 429 (`reflection_daily_limit`) once today's (UTC) model-backed turns are used up, and 503 (`reflection_busy`) when this worker is already answering its maximum number of turns; both are answered before anything is written or spent. The route's own rate limit also answers 429 (`rate_limited`).
          */
         post: operations["post_reflection_post_reflection_session"];
         delete?: never;
@@ -1568,7 +1568,7 @@ export interface paths {
         put?: never;
         /**
          * Send a message in a Guided Entry conversation
-         * @description Answers one message. `crisis` is true when the reply is the fixed crisis text; the conversation stays open. 404 if the conversation does not exist or belongs to someone else -- the two are indistinguishable. 409 (`turn_in_progress`) if another message in the same conversation is still being answered.
+         * @description Answers one message. `crisis` is true when the reply is the fixed crisis text; the conversation stays open. 404 if the conversation does not exist or belongs to someone else -- the two are indistinguishable. 409 (`turn_in_progress`) if another message in the same conversation is still being answered. 429 (`reflection_daily_limit`) once today's (UTC) model-backed turns are used up, and 503 (`reflection_busy`) when this worker is already answering its maximum number of turns; both are answered before anything is written or spent. The route's own rate limit also answers 429 (`rate_limited`).
          */
         post: operations["post_reflection_post_reflection_turn"];
         delete?: never;
@@ -9655,6 +9655,15 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemDetailResponse"];
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
             /** @description Service unavailable */
             503: {
                 headers: {
@@ -9719,6 +9728,15 @@ export interface operations {
             };
             /** @description Validation failed */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+            /** @description Too many requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

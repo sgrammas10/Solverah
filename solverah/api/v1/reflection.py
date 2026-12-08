@@ -81,8 +81,17 @@ _ERRORS = {
     404: PROBLEM_RESPONSE_MODEL,
     409: PROBLEM_RESPONSE_MODEL,
     422: PROBLEM_RESPONSE_MODEL,
+    429: PROBLEM_RESPONSE_MODEL,
     503: PROBLEM_RESPONSE_MODEL,
 }
+
+#: The load caps (wave 2), named in both routes' descriptions.
+_CAPS_DOC = (
+    "429 (`reflection_daily_limit`) once today's (UTC) model-backed turns are "
+    "used up, and 503 (`reflection_busy`) when this worker is already answering "
+    "its maximum number of turns; both are answered before anything is written "
+    "or spent. The route's own rate limit also answers 429 (`rate_limited`)."
+)
 
 
 @document(
@@ -97,7 +106,8 @@ _ERRORS = {
         "`first_text`, the text is answered as turn 1. With only `entry_id`, the "
         "entry's opener is returned as turn 0.\n\n"
         "404 while the feature is switched off. 503 (`provider_unavailable`) when "
-        "no model provider is configured; nothing is written."
+        "no model provider is configured; nothing is written. With `first_text`: "
+        + _CAPS_DOC
     ),
 )
 @reflection_bp.route("/reflection/sessions", methods=["POST"])
@@ -129,7 +139,8 @@ def post_reflection_session():
         "text; the conversation stays open. 404 if the conversation does not "
         "exist or belongs to someone else -- the two are indistinguishable. 409 "
         "(`turn_in_progress`) if another message in the same conversation is "
-        "still being answered."
+        "still being answered. "
+        + _CAPS_DOC
     ),
 )
 @reflection_bp.route("/reflection/sessions/<uuid:session_id>/turns", methods=["POST"])

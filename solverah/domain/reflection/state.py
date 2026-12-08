@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import copy
 import re
-from typing import Any, Dict, Iterable, Optional, Sequence
+from typing import Any, Dict, Iterable, Optional, Sequence, Tuple
 
 from .output import StateUpdates
 from .vocab import EntryId, Move, SafetyLevel, UserIntent
@@ -30,6 +30,7 @@ __all__ = [
     "STATE_VERSION",
     "STOP_REASON_USER",
     "apply_updates",
+    "apply_updates_with_refs",
     "new_state",
     "record_safety",
 ]
@@ -102,14 +103,28 @@ def apply_updates(
     state: Dict[str, Any],
     updates: StateUpdates,
     turn: int,
+    **reply_fields: Any,
+) -> Dict[str, Any]:
+    """:func:`apply_updates_with_refs` without the ref map: the new document."""
+    return apply_updates_with_refs(state, updates, turn, **reply_fields)[0]
+
+
+def apply_updates_with_refs(
+    state: Dict[str, Any],
+    updates: StateUpdates,
+    turn: int,
     *,
     moves: Sequence[Move] = (),
     question_intent: Optional[str] = None,
     activity_mention: Optional[str] = None,
     offered_choices: Optional[Sequence[str]] = None,
     user_text: Optional[str] = None,
-) -> Dict[str, Any]:
+) -> Tuple[Dict[str, Any], Dict[str, str]]:
     """Merge one turn's ``state_updates`` (and the reply's own fields) into *state*.
+
+    Returns the new document and the ref map: each new evidence item's
+    model-chosen ``ref`` -> the id it was stored under. A dropped item has no
+    entry, so a claim citing it cites nothing (V3 fails it).
 
     * New evidence gets the next id (``ev1``, ``ev2``, ...) and the turn number.
       Evidence whose text is an offered-but-unselected choice is dropped.
@@ -144,16 +159,20 @@ def apply_updates(
     )
 
     seq = int(new.get("evidence_seq", 0))
+    refs: Dict[str, str] = {}
     for item in updates.add_evidence:
         if _normalise(item.text) in rejected:
             continue
         seq += 1
+        if item.ref:
+            refs[item.ref] = "ev%d" % seq
         new["evidence"].append(
             {
                 "id": "ev%d" % seq,
                 "text": item.text,
                 "category": item.category.value,
-                "source": item.source,
+                # Spec 6.2: unknown has no source, whatever the model sent.
+                "source": None if item.category.value == "unknown" else item.source,
                 "turn": turn,
             }
         )
@@ -216,7 +235,7 @@ def apply_updates(
     elif Move.CLOSE.value not in move_values:
         new["stop_reason"] = None
 
-    return new
+    return new, refs
 
 
 def record_safety(

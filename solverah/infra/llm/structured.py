@@ -6,12 +6,20 @@ provider-specific -- the SDK, the structured-output flag, the key, how usage is
 reported -- lives behind :class:`StructuredLLM`, so no provider name appears
 outside ``infra/llm``.
 
-**No real adapter exists yet.** :func:`get_structured_llm` raises
-:class:`LLMProviderUnavailable` until wave 2 adds one; the routes map that to a
-typed 503, exactly as a missing key does for the CompanyLens clients. Tests
-substitute :class:`FakeStructuredLLM` by patching
+The real adapter (wave 2, 2026-12-07) is
+:class:`solverah.infra.llm.openai_structured.OpenAIStructuredLLM`.
+:func:`get_structured_llm` returns it when the provider key is set and raises
+:class:`LLMProviderUnavailable` otherwise -- the ONLY place that failure is
+raised, so a turn never discovers a missing provider halfway through. The
+routes map it to a typed 503, exactly as a missing key does for the CompanyLens
+clients. Tests substitute :class:`FakeStructuredLLM` by patching
 ``solverah.infra.llm.get_structured_llm`` -- the client boundary, never deeper --
 so nothing under ``tests/reflection/`` can reach a network or read a key.
+
+When ``SOLVERAH_LLM_SPEND_LEDGER`` is set, every adapter call goes through the
+D3 spend ledger (:mod:`.spend_ledger`): it is refused before it is sent if it
+could take the recorded total past ``SOLVERAH_LLM_SPEND_CAP_USD``, and recorded
+after. :func:`call_role` labels the ledger line with what the call was for.
 
 The model ids are decided (D1, 2026-12-07): the main call runs on
 :data:`DEFAULT_REFLECTION_MODEL` at reasoning effort ``low`` (the API rejects
@@ -29,6 +37,8 @@ request with a 30-second timeout.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import os
 import threading
 from collections import deque
@@ -38,6 +48,7 @@ from typing import (
     Callable,
     Deque,
     Dict,
+    Iterator,
     List,
     Mapping,
     Optional,
@@ -50,6 +61,8 @@ __all__ = [
     "DEFAULT_REFLECTION_MODEL",
     "DEFAULT_REFLECTION_SAFETY_MODEL",
     "FakeStructuredLLM",
+    "call_role",
+    "current_call_role",
     "REFLECTION_MODEL_VAR",
     "REFLECTION_REASONING_EFFORT",
     "REFLECTION_SAFETY_MODEL_VAR",
@@ -86,17 +99,23 @@ class Usage:
     * ``output_tokens`` is ALL output tokens, reasoning included;
       ``reasoning_tokens`` is the reasoning subset, or ``None`` when the
       provider does not report it. Reasoning is billed as output.
+    * ``cache_write_tokens`` is the subset of ``input_tokens`` written to the
+      provider's prompt cache by this call. It is disjoint from
+      ``cached_input_tokens`` and is billed at the cache-write rate instead
+      of the input rate (``pricing.CACHE_WRITE_MULTIPLIER``).
     """
 
     input_tokens: int = 0
     cached_input_tokens: int = 0
     output_tokens: int = 0
     reasoning_tokens: Optional[int] = None
+    cache_write_tokens: int = 0
 
     def to_dict(self) -> Dict[str, Optional[int]]:
         return {
             "input_tokens": self.input_tokens,
             "cached_input_tokens": self.cached_input_tokens,
+            "cache_write_tokens": self.cache_write_tokens,
             "output_tokens": self.output_tokens,
             "reasoning_tokens": self.reasoning_tokens,
         }
@@ -128,7 +147,11 @@ class StructuredLLM(Protocol):
             messages: ``[{"role": "system"|"user"|"assistant", "content": str}]``.
                 Several ``system`` messages may appear (the escalation and
                 re-run instructions are appended as ``system``); an adapter for
-                a provider that takes one system prompt merges them.
+                a provider that takes one system prompt merges them. A
+                message may also carry ``"cache_breakpoint": True``: the
+                prompt up to and including it is a reusable prefix the
+                provider should cache. An adapter whose provider has no such
+                marker ignores it.
             schema: JSON Schema the answer must satisfy. The caller still parses
                 and validates the result -- structured-output modes differ in
                 how strictly they hold to a schema.
@@ -138,9 +161,11 @@ class StructuredLLM(Protocol):
                 (``"none"``, ``"low"``, ...); ``None`` leaves the provider default.
 
         Raises:
-            LLMProviderUnavailable: no key or SDK; raised before any network call.
-            Exception: anything else the call fails with (timeout, HTTP error,
-                unparseable body). The caller treats it as a failed attempt.
+            Exception: anything the call fails with (timeout, HTTP error,
+                unparseable body, a refusal by the spend ledger). The caller
+                treats it as a failed attempt. ``LLMProviderUnavailable`` is
+                NOT raised here: :func:`get_structured_llm` raises it before a
+                client exists, so a turn never meets it halfway through.
         """
         ...
 
@@ -220,18 +245,55 @@ class FakeStructuredLLM:
             return len(self._queue) if self._queue is not None else 0
 
 
+_CALL_ROLE: "contextvars.ContextVar[Optional[str]]" = contextvars.ContextVar(
+    "solverah_llm_call_role", default=None
+)
+
+
+@contextlib.contextmanager
+def call_role(role: Optional[str]) -> Iterator[None]:
+    """Label the structured calls made inside the block (``main``, ``safety``...).
+
+    Read by the spend ledger for its ``role`` column. A context variable, so a
+    label set in one pool thread never leaks into another.
+    """
+    token = _CALL_ROLE.set(role)
+    try:
+        yield
+    finally:
+        _CALL_ROLE.reset(token)
+
+
+def current_call_role() -> Optional[str]:
+    """The label set by the innermost :func:`call_role`, or ``None``."""
+    return _CALL_ROLE.get()
+
+
 def get_structured_llm() -> StructuredLLM:
     """Return the configured structured-output client.
 
-    Wave 1 has no adapter, so this always raises. Wave 2 replaces the body with
-    the real one; callers do not change.
+    The adapter is cheap to build: the SDK client behind it is one shared
+    instance, created on the first call. The key is read here, per call to this
+    function, like every other client in this package.
 
     Raises:
-        LLMProviderUnavailable: always, until the adapter exists.
+        LLMProviderUnavailable: the SDK is not installed, ``OPENAI_API_KEY`` is
+            unset or blank, or the spend ledger is switched on but misconfigured.
+            Raised before anything is written or sent; never raised from a call.
     """
     from . import LLMProviderUnavailable
+    from . import openai_structured, spend_ledger
 
-    raise LLMProviderUnavailable("no structured-output adapter is configured yet")
+    if not openai_structured.sdk_available():
+        raise LLMProviderUnavailable("the structured-output provider SDK is not installed")
+    api_key = (os.environ.get("OPENAI_API_KEY") or "").strip()
+    if not api_key:
+        raise LLMProviderUnavailable("OPENAI_API_KEY is not set")
+    try:
+        ledger = spend_ledger.ledger_from_env()
+    except spend_ledger.SpendLedgerMisconfigured as exc:
+        raise LLMProviderUnavailable(str(exc)) from exc
+    return openai_structured.OpenAIStructuredLLM(api_key=api_key, ledger=ledger)
 
 
 def reflection_model() -> str:

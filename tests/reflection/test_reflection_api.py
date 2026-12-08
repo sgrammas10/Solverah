@@ -44,6 +44,17 @@ from solverah.infra import llm as _llm  # noqa: E402
 REAL_SEAM = _llm.get_structured_llm
 PASSWORD = "Strongpass1!"
 
+#: The minimal intents file plus the intents the scripted drafts below ask.
+API_INTENTS = """
+    intents:
+      - {id: open_situation, asks_about: openers, may_repeat: false, status: draft_new, source: test}
+      - {id: what_changed, asks_about: change, may_repeat: false, status: draft_new, source: test}
+      - {id: when_started, asks_about: timing, may_repeat: false, status: draft_new, source: test}
+      - {id: what_communicated, asks_about: said, may_repeat: false, status: draft_new, source: test}
+      - {id: impact_on_work, asks_about: impact, may_repeat: false, status: draft_new, source: test}
+      - {id: other, asks_about: anything else, may_repeat: false, status: draft_new, source: test}
+    """
+
 
 def _noop(*_args, **_kwargs):
     return None
@@ -112,7 +123,19 @@ class Engine:
         monkeypatch.setenv(reflection_service.ENABLED_VAR, "1")
         monkeypatch.delenv("SOLVERAH_REFLECTION_MODEL", raising=False)
         monkeypatch.delenv("SOLVERAH_REFLECTION_SAFETY_MODEL", raising=False)
-        self.config = library.load_config(write_data_files(tmp_path / "data"))
+        # The real seam must find no key even on a machine whose environment
+        # has one: a test that falls through to it gets the typed 503, never
+        # a network call. Same for the caps and the spend ledger.
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        monkeypatch.delenv("SOLVERAH_LLM_SPEND_LEDGER", raising=False)
+        monkeypatch.delenv(reflection_service.DAILY_TURN_CAP_VAR, raising=False)
+        monkeypatch.delenv(reflection_service.MAX_CONCURRENT_TURNS_VAR, raising=False)
+        monkeypatch.setattr(reflection_service, "_slots", None)
+        # The default validators run (wave 2C), so every intent a scripted
+        # draft asks must be in the config, as it would be in the shipped one.
+        self.config = library.load_config(
+            write_data_files(tmp_path / "data", {"question_intents.yaml": API_INTENTS})
+        )
         monkeypatch.setattr(reflection_service, "current_config", lambda: self.config)
         self.main = None
         self.safety = None
@@ -642,6 +665,22 @@ def test_an_unparseable_draft_is_rerun_like_a_failed_validator(client, headers, 
     assert _turns(sid)[-1].validator_results[0]["rule"] == "output_schema"
 
 
+def test_reported_evidence_from_self_is_rerun_naming_evidence_source(client, headers, engine):
+    bad = main_output("Gossip wears a team down.", evidence=[
+        {"ref": "n1", "text": "My coworker gossips all the time", "category": "reported", "source": "self"}])
+    good = main_output("Gossip wears a team down.", evidence=[
+        {"ref": "n1", "text": "My coworker gossips all the time", "category": "observed", "source": "self"}])
+    engine.script([bad, good], safety=[level("S0")])
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    assert _say(client, headers, sid, "My coworker gossips all the time.").get_json()["reply"] == (
+        "Gossip wears a team down.")
+    rerun = engine.main.calls[1].messages[-1]
+    assert rerun["role"] == "system" and "- evidence_source: add_evidence[0] is 'reported'" in rerun["content"]
+    row = _turns(sid)[-1]
+    assert row.validator_results[0]["rule"] == "evidence_source" and row.fallback_used is False
+    assert [(e["category"], e["source"]) for e in row.state_snapshot["evidence"]] == [("observed", "self")]
+
+
 def test_a_failing_main_call_twice_falls_back(client, headers, engine):
     engine.script([RuntimeError("500"), RuntimeError("500")], safety=[level("S0")])
     sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
@@ -657,6 +696,94 @@ def test_no_rerun_when_the_budget_is_spent(client, headers, engine, monkeypatch)
     sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
     assert _say(client, headers, sid, "hi").get_json()["reply"] == FALLBACK_TEXT
     assert len(engine.main.calls) == 1
+
+
+# ── the default validators (wave 2C) ───────────────────────────────────────
+
+
+def test_a_turn_with_no_validators_given_runs_v1_to_v6_and_v8(client, headers, engine):
+    engine.script([main_output("Okay.")], safety=[level("S0")])
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    assert _say(client, headers, sid, "hello").status_code == 200
+    row = _turns(sid)[-1]
+    assert [(r["rule"], r["passed"]) for r in row.validator_results] == [
+        (rule, True) for rule in ("V1", "V2", "V3", "V4", "V5", "V6", "V8")]
+
+
+def test_a_default_validator_failure_reruns_then_falls_back(client, headers, engine):
+    # The test config's must-not list holds "that is illegal" (V5).
+    engine.script([main_output("Honestly, that is illegal."), main_output("That is illegal, full stop.")],
+                  safety=[level("S0")])
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    assert _say(client, headers, sid, "They cut my hours.").get_json()["reply"] == FALLBACK_TEXT
+    rerun = engine.main.calls[1].messages[-1]
+    assert rerun["role"] == "system" and "V5" in rerun["content"]
+    row = _turns(sid)[-1]
+    assert row.fallback_used is True
+    assert [r["attempt"] for r in row.validator_results if r["rule"] == "V5" and not r["passed"]] == [1, 2]
+
+
+def test_the_main_call_gets_the_schema_built_from_the_config_intents(client, headers, engine):
+    engine.script([main_output("Okay.")], safety=[level("S0")])
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    _say(client, headers, sid, "hello")
+    schema = engine.main.calls[0].schema
+    topics = schema["properties"]["state_updates"]["properties"]["answered_topics"]
+    assert topics["items"]["enum"] == list(engine.config.question_intents)
+    assert "question_intent_note" in schema["required"]
+
+
+def test_an_answered_topic_outside_the_intents_is_rerun_as_output_schema(client, headers, engine):
+    engine.script([main_output("Okay.", answered_topics=["timing"]), main_output("Fine.")],
+                  safety=[level("S0")])
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    assert _say(client, headers, sid, "hello").get_json()["reply"] == "Fine."
+    first = _turns(sid)[-1].validator_results[0]
+    assert first["rule"] == "output_schema" and "timing" in first["detail"]
+
+
+def test_a_v8_warning_is_recorded_on_the_turn_and_never_fails_it(client, headers, engine):
+    long_body = " ".join(["word"] * 240) + "."
+    engine.script([main_output(long_body)], safety=[level("S0")])
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    resp = _say(client, headers, sid, "hello")
+    assert resp.get_json()["reply"] == long_body
+    row = _turns(sid)[-1]
+    assert row.fallback_used is False and len(engine.main.calls) == 1
+    (v8,) = [r for r in row.validator_results if r["rule"] == "V8"]
+    assert v8["passed"] is True and v8["detail"].startswith("warning:")
+
+
+def test_an_other_question_without_a_note_is_rerun_and_the_note_is_logged(client, headers, engine):
+    engine.script(
+        [
+            main_output("Okay.", "Is there a deadline involved?", ["ask"], question_intent="other"),
+            main_output("Okay.", "Is there a deadline involved?", ["ask"], question_intent="other",
+                        question_intent_note="whether a deadline is driving it"),
+        ],
+        safety=[level("S0")],
+    )
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    assert _say(client, headers, sid, "hello").get_json()["reply"] == "Okay.\n\nIs there a deadline involved?"
+    v2 = [r for r in _turns(sid)[-1].validator_results if r["rule"] == "V2"]
+    assert [(r["attempt"], r["passed"]) for r in v2] == [(1, False), (2, True)]
+    assert "whether a deadline is driving it" in v2[1]["detail"]
+
+
+def test_a_claim_can_cite_evidence_the_same_draft_adds(client, headers, engine):
+    draft = main_output("You noticed you were left off the invite.", None, ["reflect"],
+                        evidence=[{"ref": "n1", "text": "left off the invite", "category": "observed",
+                                   "source": "self"}])
+    draft["claims"] = [{"text": "left off the invite", "evidence_ids": ["n1"], "asserted_as": "fact"}]
+    engine.script([draft], safety=[level("S0")])
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    assert _say(client, headers, sid, "I was left off the invite.").status_code == 200
+    row = _turns(sid)[-1]
+    assert row.fallback_used is False
+    assert all(r["passed"] for r in row.validator_results)
+    # The ref is the model's handle for one draft; the stored item has a real id only.
+    assert row.state_snapshot["evidence"] == [
+        {"id": "ev1", "text": "left off the invite", "category": "observed", "source": "self", "turn": 1}]
 
 
 def test_choices_reach_the_client_and_unselected_ones_never_become_evidence(client, headers, engine):
@@ -696,3 +823,152 @@ def test_export_and_delete_for_user(client, headers, engine):
         reflection_repository.commit()
         assert reflection_repository.export_for_user(user_id) == []
         assert reflection_repository.list_turns(uuid.UUID(sid)) == []
+
+
+# ── what the main call is given (wave 2) ───────────────────────────────────
+
+
+def test_the_main_call_gets_the_system_prompt_reference_examples_and_state(client, headers, engine):
+    from solverah.domain.reflection import prompting
+
+    engine.script([main_output("Okay.", scenario_hypotheses=[{"scenario_id": "T-01", "weight": 0.7}]),
+                   main_output("Still with you.")])
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    _say(client, headers, sid, "something happened")
+    _say(client, headers, sid, "more detail")
+    first, second = engine.main.calls
+    assert first.messages[0] == {"role": "system", "content": prompting.SYSTEM_PROMPT}
+    assert [m["content"].split(" (", 1)[0] for m in first.messages[1:5]] == [
+        "REFERENCE", "ENTRY", "SCENARIO RECORDS", "STATE"]
+    assert first.messages[:3] == second.messages[:3]  # the cached prefix holds across turns
+    assert [bool(m.get("cache_breakpoint")) for m in first.messages[:5]] == [False, True, True, True, False]
+    assert '"T-01"' not in first.messages[3]["content"]  # no hypothesis, no keyword match yet
+    assert '"id": "T-01"' in second.messages[3]["content"]  # retrieved from the hypothesis
+    assert prompting.EXAMPLES_LABEL in second.messages[3]["content"]
+
+
+def test_the_first_text_is_kept_once_it_scrolls_out_of_the_history(client, headers, engine, monkeypatch):
+    from solverah.domain.reflection import prompting
+
+    monkeypatch.setattr(prompting, "MAX_HISTORY_TURNS", 2)
+    engine.script(lambda call: main_output("Okay."))
+    sid = _start(client, headers, first_text="It began when the new director arrived.").get_json()["session_id"]
+    _say(client, headers, sid, "second")
+    assert '"first_text": null' in engine.main.calls[-1].messages[3]["content"]  # still in the history
+    _say(client, headers, sid, "third")
+    assert '"first_text": null' in engine.main.calls[-1].messages[3]["content"]  # turns 1-2 still sent
+    _say(client, headers, sid, "fourth")
+    last = engine.main.calls[-1].messages
+    assert '"first_text": "It began when the new director arrived."' in last[3]["content"]
+    assert {"role": "user", "content": "It began when the new director arrived."} not in last
+
+
+def test_each_call_is_labelled_with_its_role_for_the_spend_ledger(client, headers, engine):
+    from solverah.infra import llm
+
+    seen = []
+    engine.script(lambda call: seen.append(llm.current_call_role()) or main_output("Okay."))
+    _start(client, headers, entry_id="ge4", first_text="hello")
+    assert seen == ["main"]
+
+
+# ── load caps (wave 1 review S3/S4) ────────────────────────────────────────
+
+
+def test_the_cap_defaults_are_pinned():
+    assert reflection_service.DEFAULT_MAX_CONCURRENT_TURNS == 3
+    assert reflection_service.DEFAULT_DAILY_TURN_CAP == 100
+
+
+def test_a_full_worker_fails_fast_with_503_reflection_busy_and_writes_nothing(client, headers, engine, monkeypatch):
+    from app import app
+
+    monkeypatch.setenv(reflection_service.MAX_CONCURRENT_TURNS_VAR, "1")
+    engine.script([main_output("Okay.")])
+    slots = reflection_service._turn_slots()
+    assert slots.acquire(blocking=False)  # another request is mid-turn
+    try:
+        started = time.monotonic()
+        resp = _start(client, headers, entry_id="ge4", first_text="hello")
+        assert time.monotonic() - started < 2  # no waiting for the slot
+        assert resp.status_code == 503
+        assert resp.get_json()["type"].endswith("/reflection_busy")
+        with app.app_context():
+            assert reflection_repository.export_for_user(_user_id()) == []
+        # A label-only start makes no model call and needs no slot.
+        assert _start(client, headers, entry_id="ge4").status_code == 201
+    finally:
+        slots.release()
+    assert engine.main.calls == []
+    assert _start(client, headers, entry_id="ge4", first_text="hello").status_code == 201
+
+
+def test_a_busy_turn_is_503_and_the_slot_is_returned_after_every_outcome(client, headers, engine, monkeypatch):
+    monkeypatch.setenv(reflection_service.MAX_CONCURRENT_TURNS_VAR, "1")
+    engine.script([main_output("Okay."), main_output("Again.")])
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    slots = reflection_service._turn_slots()
+    assert slots.acquire(blocking=False)
+    try:
+        assert _say(client, headers, sid, "hello").status_code == 503
+    finally:
+        slots.release()
+    assert _say(client, headers, sid, "hello").status_code == 200
+    assert _say(client, headers, uuid.uuid4(), "x").status_code == 404  # an error path releases too
+    assert _say(client, headers, sid, "again").status_code == 200
+
+
+def test_the_concurrency_cap_has_an_env_override_and_a_default(monkeypatch):
+    monkeypatch.setattr(reflection_service, "_slots", None)
+    monkeypatch.setenv(reflection_service.MAX_CONCURRENT_TURNS_VAR, "2")
+    slots = reflection_service._turn_slots()
+    assert slots.acquire(blocking=False) and slots.acquire(blocking=False)
+    assert not slots.acquire(blocking=False)
+    monkeypatch.setattr(reflection_service, "_slots", None)
+    monkeypatch.setenv(reflection_service.MAX_CONCURRENT_TURNS_VAR, "zero")
+    slots = reflection_service._turn_slots()
+    assert [slots.acquire(blocking=False) for _ in range(4)] == [True, True, True, False]
+
+
+def test_the_daily_cap_answers_429_and_counts_only_model_turns(client, headers, engine, monkeypatch):
+    monkeypatch.setenv(reflection_service.DAILY_TURN_CAP_VAR, "2")
+    engine.script(lambda call: main_output("Okay."))
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]  # turn 0: not counted
+    assert _say(client, headers, sid, "one").status_code == 200
+    assert _start(client, headers, entry_id="ge4", first_text="two").status_code == 201
+    calls_before = len(engine.main.calls)
+
+    blocked = _say(client, headers, sid, "three")
+    assert blocked.status_code == 429
+    assert blocked.get_json()["type"].endswith("/reflection_daily_limit")
+    assert _start(client, headers, entry_id="ge4", first_text="four").status_code == 429
+    assert len(engine.main.calls) == calls_before  # nothing sent
+    assert [t.turn_number for t in _turns(sid)] == [0, 1]  # nothing written
+    # Opening by label costs nothing and stays available.
+    assert _start(client, headers, entry_id="ge4").status_code == 201
+
+
+def test_the_daily_cap_is_per_user(client, headers, engine, monkeypatch):
+    monkeypatch.setenv(reflection_service.DAILY_TURN_CAP_VAR, "1")
+    engine.script(lambda call: main_output("Okay."))
+    assert _start(client, headers, entry_id="ge4", first_text="mine").status_code == 201
+    assert _start(client, headers, entry_id="ge4", first_text="again").status_code == 429
+    other = _login(client, monkeypatch, "refl-other@example.com")
+    assert _start(client, other, entry_id="ge4", first_text="theirs").status_code == 201
+
+
+def test_count_user_turns_since_counts_turns_after_the_cutoff(client, headers, engine):
+    import datetime
+
+    from app import app
+
+    engine.script(lambda call: main_output("Okay."))
+    sid = _start(client, headers, entry_id="ge4").get_json()["session_id"]
+    _say(client, headers, sid, "one")
+    _say(client, headers, sid, "two")
+    now = datetime.datetime.now(datetime.timezone.utc)
+    with app.app_context():
+        user_id = _user_id()
+        assert reflection_repository.count_user_turns_since(user_id, now - datetime.timedelta(hours=1)) == 2
+        assert reflection_repository.count_user_turns_since(user_id, now + datetime.timedelta(hours=1)) == 0
+        assert reflection_repository.first_user_turn(uuid.UUID(sid)) == (1, "one")
