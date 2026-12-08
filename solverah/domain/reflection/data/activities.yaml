@@ -1,0 +1,86 @@
+# Optional activities registry (spec §12.1). `built` stays false for every
+# row until Sebastian changes it (spec §12.1). While `built` is false the
+# engine never names the activity as a product feature and never says it can
+# open a tool; it gives the help in `help_in_conversation` (spec §12.2).
+# Never mention membership or paid support (A9).
+#
+# `name`, `entries` and `trigger` are Julie's handoff (approved_rule), copied
+# from the handoff §1 rule 7 table. The help columns are spec §12.1's
+# assumption A4, so each record also carries `help_status: assumption`.
+activities:
+  - id: manager_prep
+    name: "Manager conversation preparation"
+    entries: [ge1, ge2, ge4]
+    trigger: "person wants to prepare for a discussion"
+    built: false
+    help_mode: "yes"
+    help_in_conversation: "Suggest points and questions they could raise."
+    status: approved_rule
+    help_status: assumption
+    source: "handoff §1 rule 7 table; spec §12.1 (help column: A4, spec §19)"
+
+  - id: values_reality
+    name: "Values vs. Reality"
+    entries: [ge2, ge3, ge5]
+    trigger: "alignment with workplace or career"
+    built: false
+    help_mode: "yes"
+    help_in_conversation: "Help name what matters and where it diverges. No quiz."
+    status: approved_rule
+    help_status: assumption
+    source: "handoff §1 rule 7 table; spec §12.1 (help column: A4, spec §19)"
+
+  - id: ideal_job
+    name: "Write Your Ideal Job Description"
+    entries: [ge3, ge5]
+    trigger: "exploring desired role or direction"
+    built: false
+    help_mode: "yes"
+    help_in_conversation: "Summarize stated preferences. Mark anything Solverah adds as a suggestion."
+    status: approved_rule
+    help_status: assumption
+    source: "handoff §1 rule 7 table; handoff §2 Entry 3 (optional, subject to feature availability); spec §12.1 (help column: A4, spec §19)"
+
+  - id: resume_compare
+    name: "Resume comparison"
+    entries: [ge3, ge5]
+    trigger: "few interviews or uncertainty about qualifications"
+    built: false
+    help_mode: "yes"
+    help_in_conversation: "Explain how to compare postings with resume evidence. The engine cannot read a resume in v1 and must not say it can."
+    status: approved_rule
+    help_status: assumption
+    source: "handoff §1 rule 7 table; spec §12.1 (help column: A4, spec §19)"
+
+  - id: role_play
+    name: "Interview or negotiation role-play"
+    entries: [ge5]
+    trigger: "person asks to practice"
+    built: false
+    help_mode: "limited"
+    help_in_conversation: "Give sample wording. No interactive role-play in v1."
+    status: approved_rule
+    help_status: assumption
+    source: "handoff §1 rule 7 table; spec §12.1 (help column: A4, spec §19)"
+
+  - id: offer_compare
+    name: "Offer comparison"
+    entries: [ge5]
+    trigger: "evaluating one or more offers"
+    built: false
+    help_mode: "yes"
+    help_in_conversation: "Compare work, pay, growth and leadership in conversation."
+    status: approved_rule
+    help_status: assumption
+    source: "handoff §1 rule 7 table; spec §12.1 (help column: A4, spec §19)"
+
+  - id: companylens
+    name: "CompanyLens research"
+    entries: [ge2, ge5]
+    trigger: "investigating culture, leadership, or fit; only if feature exists"
+    built: false
+    help_mode: "no"
+    help_in_conversation: "Never name it. Suggest what to ask and where to look."
+    status: approved_rule
+    help_status: assumption
+    source: "handoff §1 rule 7 table; spec §12.1 (help column: A4, spec §19); scenario5/developer_specifications.pdf §6 (do not claim CompanyLens integration is implemented)"

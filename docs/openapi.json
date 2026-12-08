@@ -199,6 +199,14 @@
             "title": "Pulse Events",
             "type": "array"
           },
+          "reflection_conversations": {
+            "description": "Every reflection conversation, oldest first, with what the user wrote and what Solverah replied.",
+            "items": {
+              "$ref": "#/components/schemas/ExportedReflectionSession"
+            },
+            "title": "Reflection Conversations",
+            "type": "array"
+          },
           "resume_parse_corrections": {
             "description": "Every parser-field correction the user has saved, newest first (BUILD_PLAN D-7b).",
             "items": {
@@ -2828,6 +2836,105 @@
           "event_type"
         ],
         "title": "ExportedPulseEvent",
+        "type": "object"
+      },
+      "ExportedReflectionSession": {
+        "additionalProperties": false,
+        "description": "One reflection conversation with its turns, oldest turn first.",
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "ISO 8601 timestamp.",
+            "title": "Created At"
+          },
+          "entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Entry Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedReflectionTurn"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ExportedReflectionSession",
+        "type": "object"
+      },
+      "ExportedReflectionTurn": {
+        "additionalProperties": false,
+        "description": "One exchange in a reflection conversation: what the user wrote, what Solverah replied.",
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "ISO 8601 timestamp.",
+            "title": "Created At"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reply"
+          },
+          "turn_number": {
+            "title": "Turn Number",
+            "type": "integer"
+          },
+          "user_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "User Text"
+          }
+        },
+        "required": [
+          "turn_number"
+        ],
+        "title": "ExportedReflectionTurn",
         "type": "object"
       },
       "ExportedResumeCorrection": {
@@ -6368,6 +6475,181 @@
           }
         },
         "title": "RecommendationsPage",
+        "type": "object"
+      },
+      "ReflectionChoices": {
+        "additionalProperties": false,
+        "properties": {
+          "multi": {
+            "title": "Multi",
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt",
+          "options",
+          "multi"
+        ],
+        "title": "ReflectionChoices",
+        "type": "object"
+      },
+      "ReflectionMessageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "description": "The person's message.",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ReflectionMessageRequest",
+        "type": "object"
+      },
+      "ReflectionMessageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "choices": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReflectionChoices"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Structured options to offer (multiple allowed when `multi`). Optional aids: the person may always type instead."
+          },
+          "closed": {
+            "description": "The reply closes the exchange. The person may still write again.",
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "crisis": {
+            "description": "The reply is the fixed crisis text. Render it as such; the conversation stays open.",
+            "title": "Crisis",
+            "type": "boolean"
+          },
+          "reply": {
+            "description": "What to show the person.",
+            "title": "Reply",
+            "type": "string"
+          },
+          "session_id": {
+            "description": "The conversation's id (a UUID).",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "turn_number": {
+            "description": "0 for the opener of a label-only start; 1 for the first answered message.",
+            "title": "Turn Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "turn_number",
+          "reply",
+          "crisis",
+          "closed"
+        ],
+        "title": "ReflectionMessageResponse",
+        "type": "object"
+      },
+      "ReflectionStartRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_id": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ge1",
+                  "ge2",
+                  "ge3",
+                  "ge4",
+                  "ge5",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The Guided Entry the person picked, or null if they only typed.",
+            "title": "Entry Id"
+          },
+          "first_text": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Anything the person typed before starting. At least one of `entry_id` and `first_text` is required.",
+            "title": "First Text"
+          }
+        },
+        "title": "ReflectionStartRequest",
+        "type": "object"
+      },
+      "ReflectionStartResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_id": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ge1",
+                  "ge2",
+                  "ge3",
+                  "ge4",
+                  "ge5",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Entry Id"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "turn": {
+            "$ref": "#/components/schemas/ReflectionMessageResponse"
+          }
+        },
+        "required": [
+          "session_id",
+          "turn"
+        ],
+        "title": "ReflectionStartResponse",
         "type": "object"
       },
       "RefreshResponse": {
@@ -12535,6 +12817,197 @@
         "summary": "Save a new sitting of per-trait tolerance and must-have flags",
         "tags": [
           "assessments"
+        ]
+      }
+    },
+    "/api/v1/reflection/sessions": {
+      "post": {
+        "description": "Opens a conversation from an entry, from typed text, or both. With `first_text`, the text is answered as turn 1. With only `entry_id`, the entry's opener is returned as turn 0.\n\n404 while the feature is switched off. 503 (`provider_unavailable`) when no model provider is configured; nothing is written.",
+        "operationId": "post_reflection_post_reflection_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReflectionStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReflectionStartResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Unexpected error (RFC 9457 problem document)"
+          }
+        },
+        "security": [
+          {
+            "accessTokenCookie": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Start a Guided Entry conversation",
+        "tags": [
+          "reflection"
+        ]
+      }
+    },
+    "/api/v1/reflection/sessions/{session_id}/turns": {
+      "post": {
+        "description": "Answers one message. `crisis` is true when the reply is the fixed crisis text; the conversation stays open. 404 if the conversation does not exist or belongs to someone else -- the two are indistinguishable. 409 (`turn_in_progress`) if another message in the same conversation is still being answered.",
+        "operationId": "post_reflection_post_reflection_turn",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReflectionMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReflectionMessageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Service unavailable"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetailResponse"
+                }
+              }
+            },
+            "description": "Unexpected error (RFC 9457 problem document)"
+          }
+        },
+        "security": [
+          {
+            "accessTokenCookie": []
+          },
+          {
+            "csrfHeader": []
+          }
+        ],
+        "summary": "Send a message in a Guided Entry conversation",
+        "tags": [
+          "reflection"
         ]
       }
     }

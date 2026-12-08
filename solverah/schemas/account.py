@@ -289,6 +289,24 @@ class ExportedCompanyLookup(SolverahModel):
     created_at: Optional[str] = Field(default=None, description="ISO 8601 timestamp.")
 
 
+class ExportedReflectionTurn(SolverahModel):
+    """One exchange in a reflection conversation: what the user wrote, what Solverah replied."""
+
+    turn_number: int
+    user_text: Optional[str] = None
+    reply: Optional[str] = None
+    created_at: Optional[str] = Field(default=None, description="ISO 8601 timestamp.")
+
+
+class ExportedReflectionSession(SolverahModel):
+    """One reflection conversation with its turns, oldest turn first."""
+
+    id: str
+    entry_id: Optional[str] = None
+    created_at: Optional[str] = Field(default=None, description="ISO 8601 timestamp.")
+    turns: List[ExportedReflectionTurn] = Field(default_factory=list)
+
+
 class AccountExportResponse(SolverahModel):
     """Every identified data class held for the authenticated user.
 
@@ -330,6 +348,10 @@ class AccountExportResponse(SolverahModel):
     company_lookups: List[ExportedCompanyLookup] = Field(
         default_factory=list,
         description="Every company the user looked up in CompanyLens, oldest first.",
+    )
+    reflection_conversations: List[ExportedReflectionSession] = Field(
+        default_factory=list,
+        description="Every reflection conversation, oldest first, with what the user wrote and what Solverah replied.",
     )
     pulse_checkins: List[ExportedPulseCheckin] = Field(
         default_factory=list,

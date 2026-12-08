@@ -3,3 +3,7 @@
 - [Quiz insight storage home](quiz-insight-storage-home.md) — one careerQuizzes home for all six quizzes, overall-synthesis coverage rule, legacy flat keys
 - [CompanyLens research client](companylens-research-client.md) — Anthropic research + OpenAI scorer clients (2026-10-13): model ids, tools, pricing, ZDR
 - [Recommendations are stubs](project_recommendations_are_stubs.md) — both routes always empty, no caller; removal is a contract change, ask first
+- [Reflection data labeling](reflection-engine-data-labeling.md) — wave 1B YAML calls: E4 checks derived, E5 key_distinction=tested_context, 'guidance' kind, open conflicts
+- [PDF text extraction](pdf-text-extraction.md) — Read can't render PDFs here; pdftotext -enc UTF-8 (no -layout) for verbatim transcription
+- [Reflection Engine wave 1](reflection-engine-wave1.md) — M1 skeleton + review fixes 2026-12-07: stub seams, DTO names vs D-01 guard, pool sizing, how tests patch
+- [Reflection models + pricing](reflection-models-and-pricing.md) — D1 model ids/efforts/env vars, D3 price table and Usage token conventions

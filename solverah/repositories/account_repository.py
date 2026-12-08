@@ -46,6 +46,7 @@ from solverah.repositories import (
     intake_repository,
     path_narrative_repository,
     profile_repository,
+    reflection_repository,
 )
 
 __all__ = [
@@ -219,6 +220,11 @@ def delete_personal_rows(user_id: int, intakes: List[IntakeSubmission]) -> None:
     # the postings above. Explicit rather than by `ON DELETE CASCADE`: deletion
     # tombstones the user row, so the cascade never fires.
     delete_company_lookups_for_user(db, user_id, commit=False)
+    # Reflection Engine conversations: what the person wrote and what Solverah replied is
+    # free text about them, destroyed and never retained (D-7b); the turns go with their
+    # sessions. Explicit rather than by `ON DELETE CASCADE`, because deletion tombstones
+    # the user row. The repository does not commit, so this rides the same transaction.
+    reflection_repository.delete_for_user(user_id)
     #
     # C6's "I took this job" links are deliberately NOT here, and neither is the store's
     # `delete_company_links_for_user`. A link is a company id and two dates -- no free

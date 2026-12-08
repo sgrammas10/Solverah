@@ -1356,6 +1356,125 @@ def test_lookup_delete_rides_the_deletion_transaction(client, monkeypatch):
     assert _lookup_company_ids(user_id) == [company_id]
 
 
+# ── Reflection Engine conversations: exported, destroyed on deletion ──────────
+# Only reflection_repository touches those tables (the D-01 guard allowlists it alone),
+# so these tests seed and read through it too.
+
+
+def _seed_reflection_session(user_id, entry_id, turns):
+    """One session with `turns` = [(user_text, reply), ...]; returns its id as a string."""
+    from app import app
+    from model import db
+    from solverah.repositories import reflection_repository
+
+    with app.app_context():
+        session = reflection_repository.create_session(user_id, entry_id)
+        for number, (user_text, reply) in enumerate(turns, start=1):
+            reflection_repository.record_turn(
+                session,
+                turn_number=number,
+                user_text=user_text,
+                reply=reply,
+                state={"internal": "engine-state-not-exported"},
+            )
+        session_id = str(session.id)
+        db.session.commit()
+    return session_id
+
+
+def _reflection_leftovers(user_id, session_ids):
+    from app import app
+    from solverah.repositories import reflection_repository
+
+    with app.app_context():
+        sessions = reflection_repository.export_for_user(user_id)
+        turns = [
+            turn
+            for session_id in session_ids
+            for turn in reflection_repository.list_turns(session_id)
+        ]
+        return sessions, turns
+
+
+def test_export_includes_reflection_conversations(client, monkeypatch):
+    """The user's words and Solverah's replies, validated against the published schema,
+    with no internal engine state; a bystander's conversation is not in it."""
+    from solverah.schemas.account import AccountExportResponse
+
+    _, bystander_id = _register_and_login(client, monkeypatch, email="refl-export-bystander@example.com")
+    _seed_reflection_session(bystander_id, None, [("bystander secret", "bystander reply")])
+
+    _, user_id = _register_and_login(client, monkeypatch, email="refl-export@example.com")
+    session_id = _seed_reflection_session(
+        user_id, "ge1", [("I feel stuck", "What is stuck?"), ("my manager", "Say more.")]
+    )
+
+    res = client.get("/api/v1/me/export")
+    assert res.status_code == 200
+    payload = res.get_json()
+    AccountExportResponse.model_validate(payload)
+
+    conversations = payload["reflection_conversations"]
+    assert [c["id"] for c in conversations] == [session_id]
+    assert conversations[0]["entry_id"] == "ge1"
+    assert [(t["turn_number"], t["user_text"], t["reply"]) for t in conversations[0]["turns"]] == [
+        (1, "I feel stuck", "What is stuck?"),
+        (2, "my manager", "Say more."),
+    ]
+    assert "engine-state-not-exported" not in res.get_data(as_text=True)
+    assert "bystander secret" not in res.get_data(as_text=True)
+
+
+def test_export_carries_an_empty_reflection_conversations_list(client, monkeypatch):
+    _register_and_login(client, monkeypatch, email="refl-export-empty@example.com")
+
+    payload = client.get("/api/v1/me/export").get_json()
+    assert payload["reflection_conversations"] == []
+
+
+def test_delete_destroys_reflection_conversations(client, monkeypatch):
+    """Sessions and their turns are destroyed on deletion (D-7b: free text is never
+    retained); a bystander's conversation survives. Fails if deletion leaves them on the
+    tombstoned user id."""
+    _, bystander_id = _register_and_login(client, monkeypatch, email="refl-delete-bystander@example.com")
+    bystander_session = _seed_reflection_session(bystander_id, None, [("keep me", "kept")])
+
+    csrf, user_id = _register_and_login(client, monkeypatch, email="refl-delete@example.com")
+    own_sessions = [
+        _seed_reflection_session(user_id, "ge2", [("one", "r1"), ("two", "r2")]),
+        _seed_reflection_session(user_id, "ge3", [("three", "r3")]),
+    ]
+    sessions, turns = _reflection_leftovers(user_id, own_sessions)
+    assert len(sessions) == 2 and len(turns) == 3
+
+    res = client.delete("/api/v1/me", json={"confirm": "DELETE"},
+                        headers={"X-CSRF-TOKEN": csrf})
+    assert res.status_code == 200
+
+    sessions, turns = _reflection_leftovers(user_id, own_sessions)
+    assert sessions == [] and turns == []
+    kept_sessions, kept_turns = _reflection_leftovers(bystander_id, [bystander_session])
+    assert len(kept_sessions) == 1 and len(kept_turns) == 1
+
+
+def test_reflection_delete_rides_the_deletion_transaction(client, monkeypatch):
+    """`delete_personal_rows` must not commit: a rollback after it leaves the
+    conversation in place."""
+    _, user_id = _register_and_login(client, monkeypatch, email="refl-atomic@example.com")
+    session_id = _seed_reflection_session(user_id, None, [("hello", "hi")])
+
+    from app import app
+    from model import db
+    from solverah.repositories import account_repository
+
+    with app.app_context():
+        account_repository.delete_personal_rows(user_id, [])
+        db.session.rollback()
+
+    sessions, turns = _reflection_leftovers(user_id, [session_id])
+    assert len(sessions) == 1 and len(turns) == 1
+
+
 # ── G36: what deletion keeps must not lead back to the person ────────────────
 
 

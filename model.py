@@ -3340,6 +3340,139 @@ class ScoringJob(db.Model):
     )
 
 
+# ---------------------------------------------------------------------------
+# Reflection Engine (reflection_engine_docs/REFLECTION_ENGINE_BUILD_SPEC.md, wave 1)
+# ---------------------------------------------------------------------------
+# Guided Entry: a server-side conversation that helps a person make sense of a
+# work situation. One `reflection_sessions` row per conversation, holding the
+# state document (spec 6.1) as JSONB; one APPEND-ONLY `reflection_turns` row per
+# message, holding what was sent, the state snapshot after the turn, and the
+# turn log spec 15 asks for (moves, validator results, safety level, every model
+# call with its usage and estimated cost).
+#
+# ACCESS: `solverah/repositories/reflection_repository.py` is the ONLY module that
+# touches these two tables -- the sanctioned access path, the role the D-01 guard
+# gives `assessment_store`. The engine has no link to the match model or to
+# assessment data (spec 5.3, A10).
+#
+# PERSONAL DATA: `user_text`, `reply` and the state snapshots are the person's own
+# words about their job, and identifying. Spec 15's conservative default and
+# ruling D-7b agree: account deletion DESTROYS them, never retains them. The
+# `ON DELETE CASCADE` on both foreign keys covers a hard delete; the tombstone
+# path is wired by auth-accounts (`account_repository`), not here.
+#
+# Behind `SOLVERAH_REFLECTION_ENABLED` (default off) until the spec 18 launch gate.
+
+
+class ReflectionSession(db.Model):
+    """One Guided Entry conversation.
+
+    `state` is the whole state document (spec 6.1), replaced -- never patched --
+    on every turn, so the row always equals the latest turn's snapshot.
+    `stop_reason` mirrors `state.stop_reason` so "how many people stopped" is a
+    query rather than a JSON scan.
+    """
+
+    __tablename__ = "reflection_sessions"
+
+    #: The handle on the wire. Time-ordered, so a user's sessions index well.
+    id = db.Column(UUID(as_uuid=True), primary_key=True, server_default=db.text("uuidv7()"))
+    user_id = db.Column(
+        db.BigInteger, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    #: ge1..ge5 or other; NULL when the person typed without picking (spec 9.2 --
+    #: inference from text arrives with wave 6).
+    entry_id = db.Column(db.Text)
+    state = db.Column(JSONB, nullable=False, server_default=db.text("'{}'::jsonb"))
+    stop_reason = db.Column(db.Text)
+    created_at = db.Column(
+        db.DateTime(timezone=True), server_default=db.func.now(), nullable=False
+    )
+    updated_at = db.Column(
+        db.DateTime(timezone=True), server_default=db.func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "entry_id IS NULL OR entry_id IN ('ge1', 'ge2', 'ge3', 'ge4', 'ge5', 'other')",
+            name="ck_reflection_sessions_entry",
+        ),
+        db.Index("ix_reflection_sessions_user", "user_id", db.text("created_at DESC")),
+    )
+
+
+class ReflectionTurn(db.Model):
+    """One turn of a Guided Entry conversation. APPEND-ONLY.
+
+    Turn 0 exists only for a label-only start: the opener the person was shown,
+    with no `user_text` and no model call. Every later turn answers one message.
+
+    `(session_id, turn_number)` is unique, and that is the concurrency control:
+    a turn reads the state, calls the model with no transaction open, then
+    inserts its row. Two turns racing on one session both compute from the same
+    state; the second insert loses on the key and is answered `409`, so a stale
+    state can never overwrite a fresh one.
+
+    `calls` is one entry per model call made in the turn -- role (`main`,
+    `main_rerun`, `safety`, `safety_retry`), model, reasoning effort, latency,
+    token usage and estimated USD (decision D3). `cost_usd` is their total, NULL
+    when a call's model has no price row.
+    """
+
+    __tablename__ = "reflection_turns"
+
+    id = db.Column(db.BigInteger, db.Identity(always=True), primary_key=True)
+    session_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey("reflection_sessions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    turn_number = db.Column(db.Integer, nullable=False)
+    user_text = db.Column(db.Text)
+    reply = db.Column(db.Text, nullable=False)
+    state_snapshot = db.Column(JSONB, nullable=False)
+    moves = db.Column(JSONB, nullable=False, server_default=db.text("'[]'::jsonb"))
+    question_intent = db.Column(db.Text)
+    validator_results = db.Column(JSONB, nullable=False, server_default=db.text("'[]'::jsonb"))
+    #: The turn's safety level (S0-S3). The engine writes it on every answered
+    #: turn and leaves it NULL on a turn-0 opener, which answers no message. That
+    #: is the service's convention, not a constraint: the column is plain nullable.
+    safety_level = db.Column(db.Text)
+    safety_categories = db.Column(JSONB, nullable=False, server_default=db.text("'[]'::jsonb"))
+    safety_basis = db.Column(db.Text)
+    #: The safety call failed twice and the turn continued at S1 (spec 13.6).
+    safety_check_failed = db.Column(db.Boolean, nullable=False, server_default=db.false())
+    #: The main model the turn asked for; NULL when no model was called.
+    model_name = db.Column(db.Text)
+    latency_ms = db.Column(db.Integer)
+    consecutive_asks = db.Column(db.SmallInteger, nullable=False, server_default=db.text("0"))
+    fallback_used = db.Column(db.Boolean, nullable=False, server_default=db.false())
+    calls = db.Column(JSONB, nullable=False, server_default=db.text("'[]'::jsonb"))
+    cost_usd = db.Column(db.Numeric(12, 6))
+    created_at = db.Column(
+        db.DateTime(timezone=True), server_default=db.func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint("session_id", "turn_number", name="uq_reflection_turns_session_turn"),
+        db.CheckConstraint("turn_number >= 0", name="ck_reflection_turns_turn_number"),
+        db.CheckConstraint(
+            "(turn_number = 0) = (user_text IS NULL)", name="ck_reflection_turns_user_text"
+        ),
+        db.CheckConstraint(
+            "safety_level IS NULL OR safety_level IN ('S0', 'S1', 'S2', 'S3')",
+            name="ck_reflection_turns_safety_level",
+        ),
+    )
+
+
+sa_event.listen(
+    ReflectionSession.__table__,
+    "after_create",
+    DDL(_updated_at_trigger(ReflectionSession.__tablename__)).execute_if(dialect="postgresql"),
+)
+
+
 # `updated_at` is the database's job, not the application's (Part 4.1 rule 5).
 # Attached per table rather than declared once because a trigger is DDL and has
 # to be emitted after the table it fires on -- for `db.create_all()` in the tests
@@ -3349,6 +3482,10 @@ class ScoringJob(db.Model):
 # have an `updated_at` with only a `server_default`, which never fires on UPDATE
 # and makes the column a second `created_at`. That is fixed here for this table;
 # the remaining ones are named in P1-8 and are not this phase's.
+#
+# Not every table is in this tuple: some sections register their own listener next
+# to their classes. The Reflection Engine section does so for `reflection_sessions`
+# (see the `sa_event.listen(ReflectionSession.__table__, ...)` call above).
 for _triggered_table in (
     User.__table__,
     Profile.__table__,

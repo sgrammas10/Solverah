@@ -8,4 +8,5 @@
 - [Export/delete C6 company links](export-delete-c6-company-links.md) — retained on employer_name precedent; D-7b question open for Sebastian
 - [Export/delete G66 company lookups](export-delete-g66-company-lookups.md) — exported, DESTROYED (no reader); wire change, openapi/baseline regen left to the join
 - [G36 anonymous deletion](g36-anonymous-claim-blocked.md) — FIXED 2026-11-23: audit scrub by metadata ALLOWLIST + month-truncated company links; residual gaps listed
+- [Export/delete reflection engine](export-delete-reflection-engine.md) — reflection_conversations export, destroyed on delete; D-01 guard trips on coverage-file names (open)
 - [Recovery flow G34/G35/G37](recovery-flow-g34-g35-g37.md) — resend reads res.ok; both OTP screens ask for email when unrouted; reset never changes password

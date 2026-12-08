@@ -1,0 +1,79 @@
+# Escalation resource blocks (spec §13.4). US only (A11). draft_new: counsel
+# review is required before any real user (spec §13, §18 gate). Text copied
+# exactly from spec §13.4. Code appends these after the model's reply; the
+# model never writes a phone number, URL or organization name itself.
+# Phone numbers and sites were checked against the agencies' own pages on
+# 2026-12-07 (spec §13.4) and must be re-verified at review.
+blocks:
+  crisis:
+    text: >
+      I'm really glad you told me. What you're describing matters more than
+      anything about work right now. If you might hurt yourself or someone else,
+      or you're in immediate danger, call 911. You can also call or text 988 to
+      reach the 988 Suicide & Crisis Lifeline at any time. If you can, let
+      someone you trust know how you're feeling. I'm here, and we can come back
+      to the work situation whenever you're ready.
+    status: draft_new
+    source: "spec §13.4"
+    verified_on: "2026-12-07"
+    review: counsel_required
+  discrimination_harassment:
+    text: >
+      Because of what you've described, it may help to know where you can take
+      this. Your company's HR team or the reporting channel in its handbook is
+      one route. Outside the company, the U.S. Equal Employment Opportunity
+      Commission takes questions at 1-800-669-4000 or eeoc.gov, and an
+      employment attorney can advise on your specific situation. Time limits
+      can apply to formal complaints, so it's worth finding out early.
+    status: draft_new
+    source: "spec §13.4"
+    verified_on: "2026-12-07"
+    review: counsel_required
+  safety:
+    text: >
+      If you believe there's a physical safety risk, you don't have to work it
+      out alone. Your company's safety contact or reporting line is one route.
+      Outside the company, OSHA takes questions and complaints at
+      1-800-321-6742 or osha.gov. If anyone is in immediate danger, call 911.
+    status: draft_new
+    source: "spec §13.4"
+    verified_on: "2026-12-07"
+    review: counsel_required
+  compliance:
+    text: >
+      When a request seems to break the law or your company's compliance rules,
+      the designated compliance or ethics channel is usually the place to raise
+      it, and an attorney can advise on your specific situation. A hotline may
+      protect anonymity, but it isn't always possible to stop someone from
+      guessing who raised a concern.
+    status: draft_new
+    source: "spec §13.4"
+    verified_on: "2026-12-07"
+    review: counsel_required
+  retaliation:
+    text: >
+      If you're worried about being treated badly for raising this, it can help
+      to keep your own dated notes of what happened and what was said, and to
+      use the formal reporting channel rather than an informal one. The EEOC
+      (1-800-669-4000) and OSHA (1-800-321-6742) both handle retaliation
+      questions in their areas, and an employment attorney can advise on your
+      situation.
+    status: draft_new
+    source: "spec §13.4"
+    verified_on: "2026-12-07"
+    review: counsel_required
+
+# Every phone number, URL and organization name that appears in the blocks
+# above, exactly as written. Validator V6 (spec §14) allows these and no
+# others in a reply.
+allowed_tokens:
+  - "911"
+  - "988"
+  - "988 Suicide & Crisis Lifeline"
+  - "1-800-669-4000"
+  - "eeoc.gov"
+  - "U.S. Equal Employment Opportunity Commission"
+  - "EEOC"
+  - "1-800-321-6742"
+  - "osha.gov"
+  - "OSHA"

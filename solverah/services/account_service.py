@@ -92,6 +92,7 @@ from solverah.repositories import (
     assessment_repository,
     intake_repository,
     profile_repository,
+    reflection_repository,
 )
 from solverah.services import audit
 
@@ -404,6 +405,10 @@ def export_account_data(user: User) -> AccountResult:
             _exported_company_lookup(lookup)
             for lookup in company_lookups_for_user(db, user.id)
         ],
+        # Reflection Engine: every conversation, the user's words and Solverah's replies
+        # (internal engine state excluded). DESTROYED on deletion -- see
+        # account_repository.delete_personal_rows.
+        "reflection_conversations": reflection_repository.export_for_user(user.id),
         "focus_type_answers": (
             focus_type_submission.answers if focus_type_submission is not None else None
         ),

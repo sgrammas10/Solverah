@@ -1535,6 +1535,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reflection/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a Guided Entry conversation
+         * @description Opens a conversation from an entry, from typed text, or both. With `first_text`, the text is answered as turn 1. With only `entry_id`, the entry's opener is returned as turn 0.
+         *
+         *     404 while the feature is switched off. 503 (`provider_unavailable`) when no model provider is configured; nothing is written.
+         */
+        post: operations["post_reflection_post_reflection_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reflection/sessions/{session_id}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a message in a Guided Entry conversation
+         * @description Answers one message. `crisis` is true when the reply is the fixed crisis text; the conversation stays open. 404 if the conversation does not exist or belongs to someone else -- the two are indistinguishable. 409 (`turn_in_progress`) if another message in the same conversation is still being answered.
+         */
+        post: operations["post_reflection_post_reflection_turn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1678,6 +1720,11 @@ export interface components {
              * @description Every logged Pulse event, newest first (append-only, D-16).
              */
             pulse_events?: components["schemas"]["ExportedPulseEvent"][];
+            /**
+             * Reflection Conversations
+             * @description Every reflection conversation, oldest first, with what the user wrote and what Solverah replied.
+             */
+            reflection_conversations?: components["schemas"]["ExportedReflectionSession"][];
             /**
              * Resume Parse Corrections
              * @description Every parser-field correction the user has saved, newest first (BUILD_PLAN D-7b).
@@ -2998,6 +3045,51 @@ export interface components {
             note: string | null;
             /** User Id */
             user_id: number;
+        };
+        /**
+         * ExportedReflectionSession
+         * @description One reflection conversation with its turns, oldest turn first.
+         */
+        ExportedReflectionSession: {
+            /**
+             * Created At
+             * @description ISO 8601 timestamp.
+             * @default null
+             */
+            created_at: string | null;
+            /**
+             * Entry Id
+             * @default null
+             */
+            entry_id: string | null;
+            /** Id */
+            id: string;
+            /** Turns */
+            turns?: components["schemas"]["ExportedReflectionTurn"][];
+        };
+        /**
+         * ExportedReflectionTurn
+         * @description One exchange in a reflection conversation: what the user wrote, what Solverah replied.
+         */
+        ExportedReflectionTurn: {
+            /**
+             * Created At
+             * @description ISO 8601 timestamp.
+             * @default null
+             */
+            created_at: string | null;
+            /**
+             * Reply
+             * @default null
+             */
+            reply: string | null;
+            /** Turn Number */
+            turn_number: number;
+            /**
+             * User Text
+             * @default null
+             */
+            user_text: string | null;
         };
         /**
          * ExportedResumeCorrection
@@ -5043,6 +5135,82 @@ export interface components {
              * @default null
              */
             next_cursor: string | null;
+        };
+        /** ReflectionChoices */
+        ReflectionChoices: {
+            /** Multi */
+            multi: boolean;
+            /** Options */
+            options: string[];
+            /** Prompt */
+            prompt: string;
+        };
+        /** ReflectionMessageRequest */
+        ReflectionMessageRequest: {
+            /**
+             * Text
+             * @description The person's message.
+             */
+            text: string;
+        };
+        /** ReflectionMessageResponse */
+        ReflectionMessageResponse: {
+            /**
+             * @description Structured options to offer (multiple allowed when `multi`). Optional aids: the person may always type instead.
+             * @default null
+             */
+            choices: components["schemas"]["ReflectionChoices"] | null;
+            /**
+             * Closed
+             * @description The reply closes the exchange. The person may still write again.
+             */
+            closed: boolean;
+            /**
+             * Crisis
+             * @description The reply is the fixed crisis text. Render it as such; the conversation stays open.
+             */
+            crisis: boolean;
+            /**
+             * Reply
+             * @description What to show the person.
+             */
+            reply: string;
+            /**
+             * Session Id
+             * @description The conversation's id (a UUID).
+             */
+            session_id: string;
+            /**
+             * Turn Number
+             * @description 0 for the opener of a label-only start; 1 for the first answered message.
+             */
+            turn_number: number;
+        };
+        /** ReflectionStartRequest */
+        ReflectionStartRequest: {
+            /**
+             * Entry Id
+             * @description The Guided Entry the person picked, or null if they only typed.
+             * @default null
+             */
+            entry_id: ("ge1" | "ge2" | "ge3" | "ge4" | "ge5" | "other") | null;
+            /**
+             * First Text
+             * @description Anything the person typed before starting. At least one of `entry_id` and `first_text` is required.
+             * @default null
+             */
+            first_text: string | null;
+        };
+        /** ReflectionStartResponse */
+        ReflectionStartResponse: {
+            /**
+             * Entry Id
+             * @default null
+             */
+            entry_id: ("ge1" | "ge2" | "ge3" | "ge4" | "ge5" | "other") | null;
+            /** Session Id */
+            session_id: string;
+            turn: components["schemas"]["ReflectionMessageResponse"];
         };
         /**
          * RefreshResponse
@@ -9425,6 +9593,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LegacyError"];
+                };
+            };
+            /** @description Unexpected error (RFC 9457 problem document) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+        };
+    };
+    post_reflection_post_reflection_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReflectionStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReflectionStartResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+            /** @description Unexpected error (RFC 9457 problem document) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+        };
+    };
+    post_reflection_post_reflection_turn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReflectionMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReflectionMessageResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetailResponse"];
                 };
             };
             /** @description Unexpected error (RFC 9457 problem document) */

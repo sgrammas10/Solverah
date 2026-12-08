@@ -1,0 +1,129 @@
+# Closed list of question intents for question_intent (spec Appendix C).
+# Extend it in config when a test needs a new one. Validator V2 (spec §14)
+# allows a repeat only where may_repeat is true.
+intents:
+  - id: open_situation
+    asks_about: "What is happening (openers)"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: what_changed
+    asks_about: "What is different from before"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: when_started
+    asks_about: "Timing or trigger of the change"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: what_communicated
+    asks_about: "What the manager or company has said about it"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: manager_discussed
+    asks_about: "Whether they have raised it with the manager"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: manager_concern
+    asks_about: "What concerns them about that conversation"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: manager_response
+    asks_about: "How the manager responded, only if a conversation happened"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: feedback_received
+    asks_about: "Feedback on their performance or progress"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: impact_on_work
+    asks_about: "Effect on their workload or delivery"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: what_tried
+    asks_about: "What they have already tried"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: what_matters_most
+    asks_about: "Which part matters or weighs most"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: what_missing
+    asks_about: "What they want more of or miss"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: what_would_help
+    asks_about: "What information or change would help"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: appeal_of_option
+    asks_about: "What draws them to an option they named"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: search_status
+    asks_about: "What is happening in the job search"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: search_targets
+    asks_about: "Roles and levels they apply for"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: search_method
+    asks_about: "How they choose what to apply for"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: offer_terms
+    asks_about: "What is actually in the offer"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: offer_unknowns
+    asks_about: "What they still do not know about the offer"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: scope_clarify
+    asks_about: "Which specific activities or steps are at issue"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: confirm_reflection
+    asks_about: "Whether a reflection matches their experience (may repeat)"
+    may_repeat: true
+    status: draft_new
+    source: "spec Appendix C"
+  - id: fit_check
+    asks_about: "What part of a reflection does not fit (may repeat)"
+    may_repeat: true
+    status: draft_new
+    source: "spec Appendix C"
+  - id: reaction_check
+    asks_about: "How a suggested approach sits with them"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: neutral_clarify
+    asks_about: "Resolving two conflicting statements"
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"
+  - id: other
+    asks_about: "Anything not listed. Requires a short note and is logged for review."
+    may_repeat: false
+    status: draft_new
+    source: "spec Appendix C"

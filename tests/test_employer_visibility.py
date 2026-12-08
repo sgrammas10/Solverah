@@ -56,6 +56,12 @@ PERSON_SIDE_NAMES = {
     # which traits a person will not bend on holds their negotiating position.
     "PersonTraitPreference",
     "person_trait_preference",
+    # Reflection Engine conversation content (2026-12-07; spec section 5.3 and 21.1). What a
+    # person said in a reflection conversation is as private as their answers.
+    "ReflectionSession",
+    "ReflectionTurn",
+    "reflection_sessions",
+    "reflection_turns",
 }
 
 # Every module permitted to reference them, with the reason it is permitted. A path here is a
@@ -83,6 +89,14 @@ ALLOWED: dict[str, str] = {
         "upgrade`, not reachable from any HTTP route, and unable to route through "
         "assessment_store because it must run against the schema as it stood at its "
         "revision."
+    ),
+    "solverah/repositories/reflection_repository.py": (
+        "sole access path for the Reflection Engine conversation tables (spec section 5.3), "
+        "the same role assessment_store.py plays for the person-side tables."
+    ),
+    "migrations/versions/20261207_reflection_engine.py": (
+        "creates the reflection tables. Same class of grant as the 20260819 entry: a "
+        "one-shot schema step under `flask db upgrade`, not reachable from any HTTP route."
     ),
     "causal_graph/v1_model/assemble_training_data.py": (
         "research pipeline, not app-facing. Reads person-side scores to build the training set "

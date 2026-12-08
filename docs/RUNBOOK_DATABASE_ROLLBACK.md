@@ -306,6 +306,15 @@ walks the five in reverse, so `pulse_checkins.company_link_id` goes before the
 | `20261013_company_evidence` | research runs, evidence items, item scores, trait records, pasted job postings, `company.headcount*`. Research money already spent is not recoverable |
 | `20261013_trait_prefs` | `person_trait_preference`, every stated tolerance and must-have |
 
+Later revisions (added 2026-12-07), newest first. None has a pre-check, so none refuses
+on a populated table; each drops its data:
+
+| Revision | `downgrade` drops |
+|---|---|
+| `20261207_reflection_engine` | `reflection_turns`, then `reflection_sessions`: **every Guided Entry conversation, all turns and any answers captured in them**, plus the `trg_reflection_sessions_updated_at` trigger and the `ix_reflection_sessions_user` index. The shared `solverah_set_updated_at()` function is left in place (other tables use it). User-owned data: take the Path A snapshot (§2) first |
+| `20261124_profile_onboarding` | the `ck_profiles_career_moment` check constraint and `profiles.career_moment` and `profiles.own_words`: every first-run "What brings you here?" answer. Profiles themselves stay; the dashboard re-opens the first-run dialog afterwards |
+| `20261123_user_company_lookup` | `user_company_lookup`: every record of which companies each user looked up in CompanyLens, so "Your companies" empties until users look companies up again (a cache hit, free). Research runs themselves stay |
+
 That is user data in three of the five (tolerances, links, outcome answers). Take the
 Path A snapshot (§2) before the downgrade if any of it should survive.
 

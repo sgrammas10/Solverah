@@ -36,6 +36,7 @@ from .companies import companies_bp
 from .intake import intake_bp
 from .intelligence import intelligence_bp
 from .me import me_bp
+from .reflection import reflection_bp
 
 __all__ = ["BLUEPRINTS", "register_v1_blueprints"]
 
@@ -48,6 +49,7 @@ BLUEPRINTS: Tuple[Blueprint, ...] = (
     assessments_bp,
     companies_bp,
     intelligence_bp,
+    reflection_bp,
 )
 
 

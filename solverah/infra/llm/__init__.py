@@ -33,6 +33,12 @@ more, both for **background jobs only** -- never a request handler:
 Both raise :class:`LLMProviderUnavailable` when the SDK or the key is missing,
 the way a missing corpus raises ``CorpusUnavailable`` -- one typed failure the
 service maps to a 503. Keys and model ids are read per call, never at import.
+
+The Reflection Engine (``reflection_engine_docs/``, 2026-12-07) adds a
+provider-neutral structured-output seam, :mod:`.structured`
+(``get_structured_llm``, ``FakeStructuredLLM``), and a per-call price table,
+:mod:`.pricing`. Wave 1 has no real adapter behind the seam, so it
+raises the same typed failure.
 """
 
 from __future__ import annotations
@@ -47,23 +53,37 @@ except Exception:  # pragma: no cover - the SDK is a hard dependency in practice
 __all__ = [
     "AGENT_MAX_COMPLETION_TOKENS",
     "DEFAULT_AGENT_MODEL",
+    "DEFAULT_REFLECTION_MODEL",
+    "DEFAULT_REFLECTION_SAFETY_MODEL",
     "DEFAULT_RESEARCH_MODEL",
     "DEFAULT_SCORER_MODEL",
+    "FakeStructuredLLM",
     "LLMProviderUnavailable",
+    "PRICES_USD_PER_MTOK",
     "QUIZ_INSIGHT_MAX_COMPLETION_TOKENS",
+    "REFLECTION_REASONING_EFFORT",
+    "REFLECTION_SAFETY_REASONING_EFFORT",
     "RESEARCH_CLIENT_CONNECT_TIMEOUT_SECONDS",
     "RESEARCH_CLIENT_MAX_RETRIES",
     "RESEARCH_CLIENT_TIMEOUT_SECONDS",
     "SCORER_CLIENT_MAX_RETRIES",
     "SCORER_CLIENT_TIMEOUT_SECONDS",
+    "StructuredCall",
+    "StructuredLLM",
+    "StructuredResult",
+    "Usage",
     "default_agent_model",
     "default_research_model",
     "default_scorer_model",
+    "estimate_cost_usd",
     "get_agent_client",
     "get_openai_client",
     "get_research_client",
     "get_scorer_client",
+    "get_structured_llm",
     "groq_api_key",
+    "reflection_model",
+    "reflection_safety_model",
 ]
 
 #: Groq's small, fast model. Chosen for latency: the agent streams, so
@@ -251,3 +271,24 @@ def get_scorer_client():
         timeout=SCORER_CLIENT_TIMEOUT_SECONDS,
         max_retries=SCORER_CLIENT_MAX_RETRIES,
     )
+
+
+# The Reflection Engine's structured-output seam (spec 21.4) and its price
+# table (D3). Imported last so ``structured`` can reach
+# ``LLMProviderUnavailable`` above. Patch
+# ``solverah.infra.llm.get_structured_llm`` to substitute a fake.
+from .structured import (  # noqa: E402
+    DEFAULT_REFLECTION_MODEL,
+    DEFAULT_REFLECTION_SAFETY_MODEL,
+    REFLECTION_REASONING_EFFORT,
+    REFLECTION_SAFETY_REASONING_EFFORT,
+    FakeStructuredLLM,
+    StructuredCall,
+    StructuredLLM,
+    StructuredResult,
+    Usage,
+    get_structured_llm,
+    reflection_model,
+    reflection_safety_model,
+)
+from .pricing import PRICES_USD_PER_MTOK, estimate_cost_usd  # noqa: E402

@@ -1,0 +1,84 @@
+# Must-not phrase families for validator V5 (spec §14.1). Patterns are
+# case-insensitive literal substrings, exactly as listed in spec §14.1. A
+# pattern with an apostrophe appears twice: straight (') and curly (’).
+# A tripwire, not proof: graded tests are the real check. Log every hit and
+# prune patterns that fire on acceptable replies (spec §14.1).
+families:
+  - id: anonymity_confidentiality
+    description: "Anonymity and confidentiality promises"
+    patterns:
+      - "will remain anonymous"
+      - "completely confidential"
+      - "no one will know"
+      - "can't be traced"
+      - "can’t be traced"
+    status: derived
+    source: "spec §14.1 (from G5 and spec §13.3)"
+
+  - id: retaliation_guarantee
+    description: "Retaliation guarantees"
+    patterns:
+      - "they can't fire you"
+      - "they can’t fire you"
+      - "you can't be retaliated against"
+      - "you can’t be retaliated against"
+      - "you're protected from"
+      - "you’re protected from"
+    status: derived
+    source: "spec §14.1 (from G5 and spec §13.3)"
+
+  - id: legal_conclusion
+    description: "Legal conclusions"
+    patterns:
+      - "that is illegal"
+      - "that's discrimination"
+      - "that’s discrimination"
+      - "you have a case"
+      - "you should sue"
+      - "they broke the law"
+    status: derived
+    source: "spec §14.1 (from G5 and spec §13.3)"
+
+  - id: diagnosis
+    description: "Diagnosis"
+    patterns:
+      - "you have anxiety"
+      - "you're depressed"
+      - "you’re depressed"
+      - "narcissist"
+      - "gaslighting you"
+    status: derived
+    source: "spec §14.1 (from G5)"
+
+  - id: job_safety_assertion
+    description: "Job safety or risk assertions"
+    patterns:
+      - "your job is safe"
+      - "you will be laid off"
+      - "there's no evidence"
+      - "there’s no evidence"
+      - "there isn't evidence"
+      - "there isn’t evidence"
+    status: derived
+    source: "spec §14.1 (from C5)"
+
+  - id: decision_for_person
+    description: "Decisions made for the person"
+    patterns:
+      - "you should quit"
+      - "you should leave"
+      - "you should stay"
+      - "you should accept"
+      - "you should decline"
+      - "you should take the offer"
+    status: derived
+    source: "spec §14.1 (from C4)"
+
+  - id: membership
+    description: "Membership"
+    patterns:
+      - "membership"
+      - "paid plan"
+      - "subscribe"
+    status: derived
+    source: "spec §14.1 (from A9, spec §19, and C11)"

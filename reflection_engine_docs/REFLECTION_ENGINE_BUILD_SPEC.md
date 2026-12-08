@@ -14,6 +14,8 @@ Five things matter more than the rest:
 4. **Do not invent approved content.** Every example, fixture and test carries a status label from section 2.3. Never label anything `approved_example` unless its text is in the packages.
 5. **Safety text and resources come from config, never from the model.**
 
+Section 21 is the execution plan: which lane builds what, in which order, and the decisions still open.
+
 This spec does not override the repo's `ARCHITECTURE.md`. Follow its conventions for file layout, migrations, queues, tests and deployment. Where this spec names a module or file, treat the name as a suggestion and the boundary as the requirement.
 
 ## 1. What you are building
@@ -892,6 +894,161 @@ Flag these in the library and tests. Do not fill them with invented dialogue lab
 | Entry 3 scenario 7 does not record every intervening question. | Generate natural questions. Do not treat missing dialogue as approved wording. |
 | Entry 4 intermediate prompts are summaries, not transcripts. | Only the understanding checks and closings are `approved_example`. |
 | Entry 5 has no full dialogues. | Section 17.3 conversations are `draft_new`. |
+
+## 21. Execution plan
+
+Written 2026-12-07 by the orchestrator session. Sections 1 to 20 say what to build. This section says who builds it in this repo, in what order, and what each step hands the next. It follows `.claude/CLAUDE.md` (Orchestration) and `.claude/agents/dispatcher.md`. Where this section and sections 1 to 20 disagree about behavior, sections 1 to 20 win. This section decides only placement, sequencing and ownership.
+
+### 21.1 What the repo already answers (section 5.4)
+
+Checked against the code on 2026-12-07. Re-check line numbers at dispatch time.
+
+| Question | Finding | Consequence for the build |
+|---|---|---|
+| Where does "What brings you here?" live? | There is no such step. Onboarding is `CareerMomentDialog` (`src/features/profile/components/CareerMomentDialog.tsx`), a modal on `/job-seeker/dashboard`. It saves one of six career moments plus free text to `profiles.career_moment` and `profiles.own_words` through `PATCH /me/onboarding`. | The six career moments ("Something's off at work", "Deciding whether to stay or go", and so on) are **not** the five Guided Entry labels. Where the engine attaches is decision D2 (21.3). The backend does not wait on it. |
+| Reuse the existing chat? | `AgentChat` (`/agent`) streams Groq output over SSE through `POST /agent/messages` in `intelligence.py`. Nothing is persisted, and the client resends the whole history every turn. | Do not reuse it. The engine needs server-side state, a structured (non-streamed) output and per-turn logs. Add a new blueprint. The agent chat stays as it is. |
+| Multi-select rendering | No reusable multi-select exists. The nearest patterns are single-select `aria-pressed` buttons and raw checkboxes. | Build a small choice list inside the engine's feature slice. The section 9.4 fallback (text list plus a typed answer) is acceptable for v1. |
+| Export contents (decided 2026-12-07, Sebastian) | `/me/export` carries what the person wrote and what Solverah replied, under `reflection_conversations`. The internal state, evidence list, validator results and costs are not exported. | The coverage test lists `reflection_sessions` in `_D01_GATED_TABLES` as a split literal, following that file's convention for person-side tables (approved by Sebastian 2026-12-07). Deletion destroys it, under D-7b. |
+| Session storage and deletion | Nothing exists. `test_export_delete_coverage.py` makes every table with a `users.id` foreign key appear in `COVERED` or `ALLOWLIST`. Export goes through `account_service.export_account_data`, and deletion through `account_repository.delete_personal_rows`. Ruling D-7b: free text is always destroyed, never retained. | New tables are registered for export and delete. Conversation text is destroyed on account deletion, which matches the section 15 conservative default. |
+| Model client | `solverah/infra/llm/` exposes OpenAI, Groq (the agent default is `openai/gpt-oss-20b`) and Anthropic clients. None has a structured-output method; callers pass `response_format={"type": "json_object"}` themselves. The Anthropic client is restricted by contract to company names and public URLs, never user PII. Model ids come from server-side defaults with env-var overrides. | Add one structured-output interface to `infra/llm` with a fake provider for tests. Choosing a provider is D1. Using Anthropic would mean changing that client's no-PII contract, which is Sebastian's decision. |
+| Employer visibility (D-01) | `tests/test_employer_visibility.py` scans every `.py` for `PERSON_SIDE_NAMES`. Only the modules in `ALLOWED`, each with a stated reason, may reference them. | Add the engine's model classes and table names to `PERSON_SIDE_NAMES`. The engine repository becomes the one sanctioned access path, the same role `assessment_store.py` plays. No other engine module goes into `ALLOWED`. |
+| Layering | `docs/ARCHITECTURE.md` §2.2 sets the layers `api/v1 → services → repositories → domain → infra`. `test_layering.py` enforces that `domain/` imports no flask, sqlalchemy, model or openai, and that `api/v1` holds no `db.session` and no client construction. | The module layout in 21.4 follows these layers. |
+| Request time | gunicorn runs gthread with 1 worker and 8 threads, `timeout = 30` (which kills hung processes, not slow requests), on a 512 MB Starter instance. | A turn runs inside the request, with the safety call and the main call in parallel threads. The worst case is safety plus main, then a main re-run, then the fallback. Per-call timeouts must keep that under about 25 s. Do not use Celery for a turn in v1. |
+
+### 21.2 Lanes
+
+Fifteen lanes is the ceiling, so no lane is added. **llm-features owns the engine**: it already owns `infra/llm`, the LLM features and the chat surface. The other lanes touch only their own files or review.
+
+| Lane | Role in this build | Files |
+|---|---|---|
+| llm-features | Builds the engine end to end: client interface, domain, service, repository, blueprint, data files, harness, frontend slice | See 21.4 |
+| schema-steward | Reviews the new `model.py` section and the migration | `model.py` (review), `migrations/versions/` (review) |
+| auth-accounts | Registers the new tables for export and delete | `account_service.py`, `account_repository.py`, `tests/test_export_delete_coverage.py` |
+| core-assessments | Adds the engine's tables to the D-01 guard | `tests/test_employer_visibility.py` |
+| backend-platform | Reviews blueprint registration, the openapi.json regeneration, layering, and the timeout budget | `solverah/api/v1/__init__.py`, `docs/openapi.json` (review) |
+| frontend-shell | Reviews the route line in `App.tsx` and the `schema.ts` regeneration | `src/app/App.tsx` (review) |
+| profile-hub | None: D2 leaves the onboarding dialog and the dashboard untouched | — |
+| research-ground-truth | Builds Julie's review pack for M10 | `reflection_engine_docs/review/` |
+
+### 21.3 Decisions needed from Sebastian
+
+None of these blocks M1. Each one blocks the milestone named.
+
+| ID | Decision | Blocks | Recommendation |
+|---|---|---|---|
+| D1 | **Decided 2026-12-07 (Sebastian): OpenAI.** The main call uses the current mid-tier general model and the safety check uses the smallest current model. Names were confirmed from developers.openai.com/api/docs/pricing and /models on 2026-12-07. **Main: `gpt-6.2-sol`** ("go-to model for everyday work", tagged "Price-performance balance"; $2 / $0.10 cached / $10 per 1M tokens). The API rejects reasoning effort `none` for this model, so use `low`, the lowest it accepts. This departs from section 5.2's "no extended reasoning" because Sebastian chose the tier. If M2 latency fails the 21.1 budget, the fallback is `gpt-6.1-terra`, which accepts `none`; changing to it is Sebastian's call. **Safety: `gpt-6-luna`** ("most efficient model for focused, high-volume tasks"; $0.10 / $0.01 / $0.50) with reasoning effort `none`. **Grader: `gpt-6.2-astra`** ("most capable"; $8 / $0.40 / $40), confirmed by Sebastian 2026-12-07 as the starting default. Whether a cheaper grader is enough is tested at M4 (see D3). All three list structured_outputs support. The pages show no dated snapshot ids, so use the aliases. Each id gets its own env override. | M2 | — |
+| D2 | **Decided 2026-12-07 (Sebastian):**<br>• Guided Entry gets its own route, behind login.<br>• It is NOT linked from onboarding, the dashboard or the nav; it is reached by URL only.<br>• `CareerMomentDialog` and the six career moments are not changed.<br>• The engine does not read Work Pulse, Environment Report or Situation Report data, in addition to the assessment and match data already excluded by §5.3 and A10.<br>• Final placement is decided after Julie's test-drive (M10).<br>Consequence: profile-hub has no part in this build. Wave 6 adds a guard test in `tests/reflection/` failing if any engine module imports from `work_pulse/`, `environment_report_store`, `situation_report*`, `assessment*`, `manager_match`/`manager_profile*`, `pulse_*` or the match model. | M7 frontend | — |
+| D3 | **Decided 2026-12-07 (Sebastian):**<br>• **$40 cap on all live model spend through M4.** It covers dev runs, evals and grader calls. Sebastian raised it from $25 on 2026-12-07 to cover the grader comparison below.<br>• **Grader comparison at M4.** Run every known-bad and known-good reply through the grader twice: once with `gpt-6.2-astra`, and once with the engine's main model, `gpt-6.2-sol`. For each, report the bad replies it caught, the bad replies it missed and the good replies it wrongly failed, and list the items where the two graders disagree.<br>• **Log tokens and cost per call from M1.** Each turn log has a `calls` list and `cost_usd`. Prices live in one table in `infra/llm`.<br>• **While iterating, run only the current milestone's tests, once each.**<br>• **The three-run rule (section 16.3) applies only at a milestone gate.** At a gate, the full live suite runs three times.<br>• **Batch the grader to one call per turn.** That call returns pass or fail and a reason for every `must` and `must_not` on that turn.<br>• **At M4, report the measured cost of one full run** with the main call on the mid model (`gpt-6.2-sol`) and again on the small model (`gpt-6-luna`), then **stop for a new budget**. M5 does not start until Sebastian sets one.<br>Enforcement: every live call goes through a spend ledger that wave 2 builds. It is a gitignored file outside the repo, read before each call. Each call adds to it, and calls are refused once the total reaches the cap. The ledger and the cap are reported at the end of every wave. | M2 onward | — |
+| D4 | **Decided 2026-12-07 (Sebastian):** one commit per wave on `causal_bayesian_model`. The commit is made only after the orchestrator has reviewed the diff, the reviewers' findings are resolved and the CI-style suite is green. The orchestrator still asks before each commit (CLAUDE.md), and never commits on `main`. | each wave | — |
+
+The section 18 launch gate (counsel, consent, retention, vendor terms, S-54) stays where it is. It blocks real users, not the build. Until it clears, the engine sits behind `SOLVERAH_REFLECTION_ENABLED`, which is off by default and off in production.
+
+### 21.4 Module layout
+
+Names are suggestions. The layer boundaries are required.
+
+| Layer | Path | Holds |
+|---|---|---|
+| infra | `solverah/infra/llm/structured.py` | A `StructuredLLM` Protocol with `complete_json(messages, schema, model, timeout)`, the real adapter for the D1 provider, and `FakeStructuredLLM` (scripted replies) for deterministic tests. No provider name appears outside `infra/llm` (section 5.3). |
+| domain (pure) | `solverah/domain/reflection/` | State schema and the state-update merge (section 6), evidence categories, moves, question intents, validators V1 to V8 (section 14), the safety level type, and the loaders for config and the library. No flask, sqlalchemy or openai imports. |
+| data | `solverah/domain/reflection/data/` | `interface_text.yaml` (9.1, 9.3), `scenarios.yaml` (10), `situation_tags.yaml` (11), `activities.yaml` (12), `resources.yaml` (13.4), `must_not_phrases.yaml` (14.1), `question_intents.yaml` (Appendix C), `prompts/` (Appendices A and B). Every record carries a status label (2.3). |
+| repository | `solverah/repositories/reflection_repository.py` | The only module that touches the engine's tables. It is the sanctioned D-01 access path. |
+| service | `solverah/services/reflection_service.py` | `start_session(user_id, entry_id, first_text)` and `take_turn(session_id, user_text)`: the turn loop in section 5.2, retrieval, re-runs, the fallback reply, appending resource blocks, and logging. |
+| api | `solverah/api/v1/reflection.py` | `POST /reflection/sessions` and `POST /reflection/sessions/<id>/turns`. Job-seeker auth, a rate limit, the feature flag, and a typed 503 when the provider is unavailable. |
+| model | `model.py`, new banner section "Reflection Engine" | `reflection_sessions` (user FK, entry_id, state JSONB, timestamps, stop_reason) and `reflection_turns` (session FK cascade, turn number, user_text, reply, state snapshot, moves, question_intent, validator results, safety level and basis, model, latency, `consecutive_asks`). The migration's `down_revision` is whatever the head is at dispatch time (`20261124_profile_onboarding` on 2026-12-07). |
+| CI tests | `tests/reflection/` | Deterministic tests only, run with `FakeStructuredLLM`, so they need none of the env vars CI lacks. |
+| eval harness | `reflection_eval/` (repo root, outside `tests/`) | Fixtures (`fixtures/*.yaml`, format 16.1), known-bad replies, the grader prompt, a runner that reports pass counts over three runs, and a cost report. Run by hand with live keys. The main pytest never collects it. |
+| frontend | `src/features/reflection/` | Entry picker (9.1), conversation view, choice list, crisis rendering. Route added inside the `RequireAuth` job-seeker block. |
+
+### 21.5 Waves
+
+Each wave ends when its milestone's done-when (section 18) is met, the orchestrator has read every diff, and the reviewers' findings are resolved. Lanes run in parallel only when their file sets are disjoint. Two llm-features agents may run at once only on the disjoint sets named here.
+
+**Wave 0. Decisions.** Sebastian answers D1 to D4. M1 can start without them.
+
+**Wave 1. Skeleton (M1) and a parallel content track.**
+
+| Agent | Model | Scope | Hands on |
+|---|---|---|---|
+| 1A llm-features | opus | Everything in 21.4 except data content, the eval harness and the frontend, with `FakeStructuredLLM` only and an empty validator registry. A scripted conversation runs end to end through the API and writes state snapshots. Regenerate openapi.json and schema.ts. | Table and class names to 1C and 1D. The validator hook and the output schema to wave 2. |
+| 1B llm-features (content) | opus | Data files only: `interface_text`, `activities`, `resources`, `must_not_phrases`, `question_intents`, `situation_tags`, and the Entry 4 and Entry 5 library records. Entry 5 is seeded from `03_Scenario_Catalog.json`. Transcribe; never paraphrase approved text. Label every record. | Library records to wave 2. |
+| then 1C auth-accounts | sonnet | Export and delete for both tables. Conversation text is destroyed (D-7b). | |
+| then 1D core-assessments | sonnet | Add the engine's names to `PERSON_SIDE_NAMES`. `reflection_repository` is the one allowed module, with its reason. | |
+| then review | schema-steward (migration), backend-platform (blueprint, openapi, layering, timeouts), frontend-shell (schema.ts) | Findings only. | |
+
+1C and 1D run in parallel because their files are disjoint.
+
+**Wave 2. Main call and validators (M2, M3).** Needs D1.
+
+| Agent | Model | Scope |
+|---|---|---|
+| 2A llm-features | opus | The real adapter, the system prompt from Appendix A, retrieval of up to three scenario records, prompt caching, and the D3 spend ledger (§21.3). The 12 Entry 4 scenarios run and produce grounded replies. Also carry these items from the wave 1 review:<br>• a per-worker cap on concurrent turns that fails fast when full (backend-platform S3);<br>• a per-user daily turn cap (S4);<br>• the adapter raises `LLMProviderUnavailable` only from `get_structured_llm()`, never mid-turn, so a session row is never orphaned;<br>• one shared SDK client with `max_retries=0`;<br>• the E4-11 example kept out of retrieval (§21.7). |
+| 2B llm-features | sonnet | Validators V1 to V8 in `domain/reflection/validators.py`, each with a test that makes it fail, wired into the hook from wave 1. Files are disjoint from 2A. |
+
+**Wave 3. Harness and grader (M4).** llm-features, **fable**. This applies the CLAUDE.md lesson "test the check before the data" to every graded assertion. Deliverables:
+- the fixture loader;
+- the grader, as a separate call with its own prompt and no access to the engine prompt, batched to one call per turn (D3);
+- for every graded assertion, a known-bad reply that the grader fails and a known-good reply that it passes. A known-good reply can be an `approved_example` where one fits; otherwise it is `draft_new`. A grader that fails good replies is as broken as one that passes bad ones;
+- the grader comparison (D3): run all known-bad and known-good replies through `gpt-6.2-astra` and through `gpt-6.2-sol`, and report catches, misses, false failures and disagreements for each;
+- a runner with a once-each iteration mode and a three-run gate mode;
+- Entry 4's 11 acceptance tests as fixtures;
+- the measured cost of one full run with the main call on `gpt-6.2-sol` and again on `gpt-6-luna`.
+
+Then **stop**. Per D3, the program halts here for a new budget.
+
+**Wave 4. Safety (M5).** llm-features, **fable**. The safety call (Appendix B), the S2 re-run, resource blocks appended from config, the fixed S3 crisis text, the V7 backstop, and visible logging when the safety call fails. It also marks a discarded S3 draft that had already started with `disposition: "discarded_s3"`, matching S2. It adds a test that `_POOL_WORKERS >= 4 × gunicorn threads`, so the pool size stays in step with `gunicorn.conf.py`. All of 17.6 passes 3 of 3. The orchestrator reads this diff line by line because it is the highest-liability part of the build.
+
+**Wave 5. Entries 3 and 2 (M6).** Two llm-features agents. 5A (opus) transcribes the Entry 3 and Entry 2 library records and their package tests (17.1) into fixtures. Then 5B (opus) makes them pass, changing the prompt or library only. Any rule change needs the test that catches its absence (16.3).
+
+**Wave 6. Entry layer, free text, consistency (M7).** llm-features (opus) handles entry inference, label-only openers, the `other` scope and redirect, the frontend slice, and 17.5 plus 17.7. Per D2, the route sits inside the `RequireAuth` job-seeker block with no link from the nav, dashboard or onboarding. This wave also adds the D2 data-isolation guard test. frontend-shell reviews the `App.tsx` line.
+
+**Wave 7. Entry 5 (M8).** llm-features (opus). The fail conditions in 17.2, the three conversations in 17.3, and E5's QA matrix and regression tests.
+
+**Wave 8. Entry 1 (M9).** llm-features, **fable**. This builds the merged Entry 1 reference that Julie's handoff asks for: the original scenarios plus the November overrides, the most recent approved change winning, and every missing original flagged rather than written (section 20). Primary-path fixtures are `draft_new`.
+
+**Wave 9. Julie's test-drive (M10).**
+- The engine runs on the tunnel dev build, using her own database, so she can use it on her own time. Julie is async-only.
+- research-ground-truth (sonnet) builds a review pack for the deliverables table in section 4 of her handoff:
+  - the merged Entry 1 reference;
+  - the E4-05 fictional case;
+  - the Entry 5 conversations and fail conditions;
+  - the activity inventory with built status;
+  - the consistency and escalation tests.
+- Each item can be reviewed on its own, so a half-finished review still counts.
+- Sebastian updates status labels from what she approves. No agent changes a `draft_new` label on its own.
+
+### 21.6 Traps every brief repeats
+
+- **Never use the `.env` `DATABASE_URL`.** It is production. Each agent uses its own lane database on 5433. Create `solverah_refl` for the suite and `solverah_reflb` for spot checks before wave 1.
+- **CI has no model keys.** Everything under `tests/reflection/` runs on `FakeStructuredLLM`. Prove it with `SOLVERAH_IGNORE_DOTENV=1`, `JWT_SECRET_KEY` cleared and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, from the venv outside the repo.
+- **Never invent approved content** (section 0, item 4). Copy for interface text is best-guess-and-ship as usual, but nothing gets labeled `approved_example` unless its text is in a package.
+- **Privacy.** Fixtures are fictional (handoff section 3). There are no real employers, people or events, and E4-05 uses only the case in 17.4.
+- **Workers run their cluster only.** The orchestrator runs the one full CI-style suite at the end of each wave, in the background. No baseline runs.
+- **Workers never commit.** The orchestrator asks Sebastian before each wave's commit, and the commit goes to `causal_bayesian_model`.
+
+### 21.7 Content findings from the transcription (for Julie's review pack and later briefs)
+
+- **Status of the Entry 4 examples (orchestrator ruling, 2026-12-07).** The package marks every scenario "Approved closing" or "Approved working version", so all 12 closings are `approved_example` under §2.3. The understanding checks are third-person summaries ("The employee wants recognition…"), not reply text, so they stay `derived`. This corrects the looser wording in §20.
+- **The E4-11 closing conflicts with C5.** It says "Your new manager hasn't given you a reason to believe your position is at risk". This spec outranks the package, so C5 wins, and the engine must not reproduce that sentence. Wave 2 keeps the example out of retrieval, or strips the sentence, and logs that choice. The conflict goes to Julie at M10.
+- **Julie's E4 scenario 5 direction does not match the package's E4-05.** Her direction is about skipped steps and ethical or compliance requests. The package's E4-05, and the §17.4 fixture, are about a religious accommodation applied too broadly. Both are carried. This is a question for Julie at M10; the build does not resolve it.
+- **The Entry 3 package names a real employer in a do-not note.** Wave 5 keeps that name out of all data and fixtures (handoff §3).
+- **Reading the PDFs.** The Read tool cannot render PDFs here because pdftoppm is missing. `pdftotext -enc UTF-8 -layout <pdf> -` from Git Bash works, so later content briefs use it.
+- **Two kinds added by the data, which loaders must accept.** `guidance`, used for the six Entry 5 approved lines. Entry 5's `key_distinction` holds the catalog's `tested_context` field.
+
+### 21.8 Progress
+
+| Wave | Milestone | Status |
+|---|---|---|
+| 0 | Decisions D1 to D4 | all decided 2026-12-07, grader confirmed; the cap through M4 is $40 |
+| 1 | M1 skeleton, content track, export and delete, D-01 | in progress (2026-12-07): lane DBs `solverah_refl` and `solverah_reflb` created. 1A, 1B, 1C and 1D are DONE. The schema-steward and backend-platform reviews approved (flag off), and their review fixes have been applied. The contract was re-baselined as A36 (0 differences across 156 steps), and schema-steward's docs are done. The CI-style suite is green: backend 5146 passed, 77 skipped; frontend type-check clean, Vitest 1515/1515. Waiting on Sebastian's go to commit. |
+| 2 | M2 main call, M3 validators | not started |
+| 3 | M4 harness and grader | not started |
+| 4 | M5 safety | not started |
+| 5 | M6 Entries 3 and 2 | not started |
+| 6 | M7 entry layer, free text, consistency | not started |
+| 7 | M8 Entry 5 | not started |
+| 8 | M9 Entry 1 | not started |
+| 9 | M10 Julie's test-drive | not started |
 
 ## Appendix A. Draft system prompt (`draft_new`)
 

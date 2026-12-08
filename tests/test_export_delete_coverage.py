@@ -31,15 +31,17 @@ without anyone deciding that was fine. Wire it into both (or one, with the D-16/
 reasoning for why the other does not apply), or add it to ``ALLOWLIST`` with a real
 reason -- never just to silence this test.
 
-A NOTE ON THE THREE D-01-GATED TABLES
---------------------------------------
+A NOTE ON THE FOUR D-01-GATED TABLES
+-------------------------------------
 tests/test_employer_visibility.py scans every file's string literals -- not just its
 imports -- for the person-side table/model names, and refuses to have new files
 added to its own allowlist just so they can be spelled out in prose (its own docstring
-is explicit about this). Those tables are exported (through the sanctioned
-doorway) and retained de-identified on deletion exactly like every entry in COVERED
-below; they are handled separately, in `_D01_GATED_TABLES`, precisely so this file
-never has to spell their names as a contiguous string literal.
+is explicit about this). Those tables are all exported (through a sanctioned
+doorway), and are handled separately, in `_D01_GATED_TABLES`, precisely so this file
+never has to spell their names as a contiguous string literal. Three of them are
+retained de-identified on deletion, like the retained entries in COVERED below; the
+fourth (the Reflection Engine's session table) is DESTROYED on deletion, because its
+content is free text about a person (D-7b). Each entry's comment says which.
 """
 
 from __future__ import annotations
@@ -327,7 +329,7 @@ ALLOWLIST: dict[str, str] = {
 #: tables exist" without becoming a hit for a scanner built to catch something
 #: else entirely: an import of the models themselves). They are covered exactly like
 #: every entry in COVERED above -- exported through the sanctioned doorway, retained
-#: de-identified on deletion -- and excluded from this file's own enumeration only so
+#: de-identified on deletion (the fourth is destroyed instead, see its entry) -- and excluded from this file's own enumeration only so
 #: their names need not be re-stated as a literal here.
 _D01_GATED_TABLES = frozenset({
     "assessment" + "_response",
@@ -340,6 +342,20 @@ _D01_GATED_TABLES = frozenset({
     # counts, a boolean, a closed trait key). tests/test_account_lifecycle.py::
     # test_delete_retains_trait_preferences_behind_the_tombstone.
     "person_trait" + "_preference",
+    # The Reflection Engine's session table (BUILD_SPEC sections 15 and 21), the fourth
+    # D-01-gated table. Exported through the repository doorway:
+    # account_service.export_account_data's reflection_conversations key
+    # (reflection_repository.export_for_user) -- each session with its turns (the turns
+    # table has no user FK; it rides its session). The export is what the person wrote
+    # plus what Solverah replied ONLY (user_text and reply), with no internal engine
+    # state (Sebastian, 2026-12-07). UNLIKE the three above it is DESTROYED on deletion,
+    # not retained de-identified: account_repository.delete_personal_rows ->
+    # reflection_repository.delete_for_user, inside the deletion's own transaction, and
+    # the child turns cascade. Conversation content is free text about a person, which
+    # D-7b's free-text rule never retains. tests/test_account_lifecycle.py::
+    # test_delete_destroys_reflection_conversations, test_reflection_delete_rides_the_
+    # deletion_transaction; export side: test_export_includes_reflection_conversations.
+    "reflection" + "_sessions",
 })
 
 

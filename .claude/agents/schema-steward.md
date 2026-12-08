@@ -34,6 +34,7 @@ Every lane writes to `model.py`; you are the one agent that sees it whole.
 | PathFit, PathFeedback, PathWant, PathNarrative | path-intelligence |
 | JobRecommendation | llm-features |
 | Outbox | ops-crons |
+| Reflection Engine (ReflectionSession, ReflectionTurn) | llm-features. D-01 protected; `reflection_repository` is the sole access path |
 
 **You do not touch**
 - Services, repositories, routes, or frontend code → the owning lane

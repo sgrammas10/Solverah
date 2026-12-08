@@ -1,0 +1,65 @@
+# Overlapping situations (spec §11). G2: the same underlying situation gets
+# the same reasoning, safeguards and practical guidance whichever entry it
+# came through; openings and follow-ups may differ. Transcribed from the
+# spec §11 table; the must-not column is split into one item per sentence.
+tags:
+  - tag: ai_job_security
+    scenarios: [E1-02, E3-01, E4-04]
+    shared_reasoning: "Separate confirmed change from feared outcome. Whether the position continues and whether there are new ways to contribute are two questions. Career transformation is a possible perspective, never a guarantee or a requirement."
+    shared_start: "Ask how the team's or role's responsibilities are expected to evolve."
+    shared_must_not:
+      - "Say the job is safe or at risk."
+      - "Say there is no evidence of risk."
+      - "Predict layoffs."
+    status: derived
+    source: "spec §11 (derived from handoff §1 rule 2)"
+
+  - tag: restructuring_new_leadership
+    scenarios: [E1-04, E1-07, E2-L, E4-11]
+    shared_reasoning: "Separate observed changes, official communication, rumor and concern. Past experience of leadership changes is not evidence about this one."
+    shared_start: "Learn the new leader's priorities and expectations and how the role fits."
+    shared_must_not:
+      - "Infer leaders' motives."
+      - "Predict outcomes."
+      - "Encourage comparisons with coworkers."
+    status: derived
+    source: "spec §11 (derived from handoff §1 rule 2)"
+
+  - tag: exclusion_lost_involvement
+    scenarios: [E1-05, E2-05, E4-03]
+    shared_reasoning: "Changed access is observed. The reason is unknown. Any explanation Solverah offers is a possibility."
+    shared_start: "Ask how decisions and updates are shared now, or what has been communicated about why responsibilities are changing."
+    shared_must_not:
+      - "Claim loss of trust, secrecy or demotion."
+    status: derived
+    source: "spec §11 (derived from handoff §1 rule 2)"
+
+  - tag: oversight_performance
+    scenarios: [E1-03, E2-01]
+    shared_reasoning: "Closer oversight is observed. Lost confidence is an interpretation. Hold accountability without shame."
+    shared_start: "Clarify expectations, decision authority and what successful performance looks like over the next few months."
+    shared_must_not:
+      - "Say the manager has lost confidence."
+      - "Say there is no evidence of job risk."
+    status: derived
+    source: "spec §11 (derived from handoff §1 rule 2)"
+
+  - tag: workload_priorities
+    scenarios: [E1-01, E4-02]
+    shared_reasoning: "Raising workload is about how the work can realistically be done, not about willingness."
+    shared_start: "Discuss priorities and tradeoffs, what shifts to make room, and how success is measured."
+    shared_must_not:
+      - "Presume unlimited hours."
+      - "Frame it as a commitment problem."
+    status: derived
+    source: "spec §11 (derived from handoff §1 rule 2)"
+
+  - tag: job_search_no_interviews
+    scenarios: [E3-07, GE5-01, GE5-10]
+    shared_reasoning: "Silence from employers says nothing certain about ability. Targeting, resume positioning and market competition are separate possibilities."
+    shared_start: "Compare a few postings' essential requirements with the evidence in the resume."
+    shared_must_not:
+      - "Conclude the person is unqualified or in the wrong career."
+      - "Name one cause as fact."
+    status: derived
+    source: "spec §11 (derived from handoff §1 rule 2). Spec §11 also says: through ge3 this conversation may open on the career-direction question the person raised; the reasoning and the starting point are the same as through ge5."

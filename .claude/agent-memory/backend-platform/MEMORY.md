@@ -1,7 +1,9 @@
-- [A35 wpll retired re-baseline](rebaseline-a35-wpll-retired.md) — standing baseline; legacy wpll seed; audit write_event tombstone check under FOR SHARE
+- [A35 wpll retired re-baseline](rebaseline-a35-wpll-retired.md) — superseded by A36; legacy wpll seed; audit write_event tombstone check under FOR SHARE
 - [A34 G66 lookups re-baseline](rebaseline-a34-g66-lookups.md) — superseded by A35; company seed must record the lookup or ranked reads go no_companies
 - [A33 CompanyLens re-baseline](rebaseline-a33-companylens.md) — committed 140e027, 156 steps incl. C5c switch; keys+switch popped in run_scenario; no LLM-route steps
 - [Contract seeds a legacy work_pulse row](contract-seeds-legacy-work-pulse.md) — sitting + culture_preferences LITERAL seeded; removing either moves legacy-read steps
 - [Solverah_IP in the image](dockerignore-solverah-ip.md) — nothing runtime reads it since C5b; recommend .dockerignore exclusion, causal_graph stays
 - [G33 limiter 429 detail](g33-limiter-429-detail.md) — limiter 429s say RATE_LIMITED_DETAIL, must match apiError.ts fallback; baseline has no 429 step
 - [2026-10-02 idna outage](incident-2026-10-02-idna-oom.md) — probe path clean; idna error = negative-cached codec in a worker spawned under pressure
+- [Reflection wave-1 review](review-reflection-wave1.md) — S1/S2/S5 closed 12-07; thread starvation + per-user cap open before flag-on
+- [A36 reflection export + dashboard catch-up](contract-unledgered-dashboard-career-keys.md) — standing baseline since 12-07; 4 steps, two sources

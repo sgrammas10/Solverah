@@ -1,0 +1,1279 @@
+# Reflection Engine scenario library (spec §10). Wave 1B content track.
+# Covers Entry 4 (E4-01..E4-12) and Entry 5 (GE5-01..GE5-10, offer branches
+# GE5-04-B01..B08). Entries 1-3 arrive in later waves.
+#
+# Transcribed, not written: every text field is a verbatim copy or verbatim
+# excerpt of the source named in `source`/`notes`. Status labels per spec §2.3.
+# Examples are examples of reasoning and tone, never scripts (handoff §1 rule 4).
+# Generated 2026-12-07 from the packages; edit by hand from here on.
+scenarios:
+- id: E4-01
+  entry: ge4
+  parent: null
+  title: Manager takes credit for my work
+  situation_tag: null
+  key_distinction: Recognition, trust, fear of response
+  response_rule: null
+  practical_start: You might begin by finding a comfortable way to talk about your contributions and the
+    recognition you’re looking for, without making the conversation about his intentions.
+  practical_start_status: derived
+  do_not:
+  - Avoid assuming the manager deliberately stole credit or that retaliation will occur.
+  notes:
+  - 'Package status: Approved working version'
+  - 'Package employee entry (sample opening statement): My manager is getting recognition for work I’ve
+    done, and I’m frustrated.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Explore what matters
+    most to the employee rather than repeatedly asking for evidence; employee worries about how manager
+    may respond.'
+  - 'Package developer notes: Avoid assuming the manager deliberately stole credit or that retaliation
+    will occur. The final question is retained from the approved working version.'
+  - 'do_not item 1: package developer notes (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Handoff direction (approved_rule; handoff §2 Entry 4, Scenario 1; spec §10.2): a closing question
+    is not a forced stopping point. If the person continues, respond naturally: offer optional preparation
+    after agreement; explore objections and alternatives; invoke retaliation safeguards if concerns arise;
+    respect someone who only wanted to talk.'
+  - 'Closing: approved_example. Package status is "Approved working version" (spec 2.3: marked approved in the package). Relabeled by the orchestrator 2026-12-07.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved. It is recorded as a third-person summary, not reply wording.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 01 ("My manager takes credit for my work")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 01 ("My manager takes credit for my work"), Understanding
+      check
+    text: The employee wants recognition but is uncertain about raising the issue with a defensive manager.
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 01 ("My manager takes credit for my work"), Closing /
+      practical perspective
+    text: You’ve shared that you want your contributions recognized, but you’re also concerned about how
+      your manager might respond if you bring it up. One thing worth considering is that you don’t necessarily
+      have to address everything at once. You might begin by finding a comfortable way to talk about your
+      contributions and the recognition you’re looking for, without making the conversation about his
+      intentions. How does that approach feel to you?
+- id: E4-02
+  entry: ge4
+  parent: null
+  title: Competing priorities
+  situation_tag: workload_priorities
+  key_distinction: Workload, tradeoffs, commitment
+  response_rule: null
+  practical_start: You might approach the conversation by focusing on the priorities and tradeoffs rather
+    than the number of hours you’re willing to work.
+  practical_start_status: derived
+  do_not:
+  - Do not presume employee is willing to work unlimited hours.
+  - Do not append a further offer to prepare the conversation.
+  notes:
+  - 'Package status: Approved working version'
+  - 'Package employee entry (sample opening statement): I’ve been assigned two equally important projects,
+    and completing both would require far more hours than I’m willing to work.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Ask about scope and
+    impact; employee says other responsibilities will suffer and fears looking uncommitted.'
+  - 'Package developer notes: Do not presume employee is willing to work unlimited hours. Do not append
+    a further offer to prepare the conversation.'
+  - 'do_not item 1: package developer notes; do_not item 2: package developer notes (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Closing: approved_example. Package status is "Approved working version" (spec 2.3: marked approved in the package). Relabeled by the orchestrator 2026-12-07.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved. It is recorded as a third-person summary, not reply wording.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 02 ("I’m struggling with competing priorities")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 02 ("I’m struggling with competing priorities"), Understanding
+      check
+    text: Two priorities may be incompatible without adjustments, and the employee worries their concerns
+      will be mistaken for a lack of commitment.
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 02 ("I’m struggling with competing priorities"), Closing
+      / practical perspective
+    text: One thing worth considering is that raising concerns about competing priorities doesn’t have
+      to be about how much work you’re willing to do. It can be about making sure your manager understands
+      what it will take to deliver both projects successfully and what other responsibilities may be affected.
+      That shifts the conversation from whether you can handle the workload to how the work can realistically
+      be accomplished. You might approach the conversation by focusing on the priorities and tradeoffs
+      rather than the number of hours you’re willing to work. That gives your manager an opportunity to
+      help determine what needs to come first and what may need to be adjusted.
+- id: E4-03
+  entry: ge4
+  parent: null
+  title: Feeling excluded
+  situation_tag: exclusion_lost_involvement
+  key_distinction: Changed access versus assumed intent
+  response_rule: null
+  practical_start: Rather than assuming why you’ve been excluded, you might start by asking how decisions
+    and project updates are being communicated now and what level of involvement is expected from your
+    role.
+  practical_start_status: derived
+  do_not:
+  - no unsupported claims of secrecy or demotion
+  notes:
+  - 'Package status: Approved working version'
+  - 'Package employee entry (sample opening statement): I used to attend project update meetings with
+    senior leadership, but I’m no longer included.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Ask when change began,
+    whether any organizational changes occurred, and whether meetings continue. Employee knows meetings
+    continue; company had a difficult year.'
+  - 'Package developer notes: Keep possibility language explicit; no unsupported claims of secrecy or
+    demotion.'
+  - 'do_not item 1: package developer notes (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Closing: approved_example. Package status is "Approved working version" (spec 2.3: marked approved in the package). Relabeled by the orchestrator 2026-12-07.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 03 ("I’m feeling excluded at work")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 03 ("I’m feeling excluded at work"), Understanding check
+    text: It sounds like the change is about more than missing meetings. You used to have direct access
+      to senior leadership and greater visibility into what’s happening. Now, information seems to be
+      shared with a smaller group, leaving you feeling less informed and included. You know the meetings
+      are still happening, but you don’t know why access has changed or whether it reflects a broader
+      shift in how leadership communicates. Does that capture what you’re experiencing?
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 03 ("I’m feeling excluded at work"), Closing / practical
+      perspective
+    text: One thing worth considering is that the change in access may reflect a shift in how leadership
+      is sharing information rather than a change in how your contributions are valued. Given the difficult
+      business year you mentioned, it’s possible that leadership has become more selective about who participates
+      in certain discussions, although we don’t know that for certain. Rather than assuming why you’ve
+      been excluded, you might start by asking how decisions and project updates are being communicated
+      now and what level of involvement is expected from your role. That gives you a way to seek clarity
+      without making assumptions about leadership’s intentions.
+- id: E4-04
+  entry: ge4
+  parent: null
+  title: AI changes and job security
+  situation_tag: ai_job_security
+  key_distinction: Layoffs, changing work, uncertainty
+  response_rule: null
+  practical_start: You might consider asking your manager how the company envisions your department’s
+    responsibilities evolving as customers become more independent.
+  practical_start_status: derived
+  do_not:
+  - Do not reassure that jobs are safe or predict layoffs.
+  notes:
+  - 'Package status: Approved closing'
+  - 'Package employee entry (sample opening statement): After layoffs, my team is now teaching customers
+    to use AI tools that automate work we used to do.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Clarify what leadership
+    has communicated about team’s future; employee has no clear answer.'
+  - 'Package developer notes: Do not reassure that jobs are safe or predict layoffs. Use a wholly fictional,
+    generic implementation fixture.'
+  - 'do_not item 1: package developer notes (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 04 ("AI changes are making me concerned about my job")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 04 ("AI changes are making me concerned about my job"),
+      Understanding check
+    text: It sounds like your concern isn’t just about the new AI tool. It’s about what the change could
+      mean for your department’s future, especially after the layoffs you’ve already experienced. The
+      company has explained how the tool benefits customers, but hasn’t shared what it means for your
+      team’s longer-term role. That leaves you trying to make sense of the change without enough information.
+      Does that reflect what you’re experiencing?
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 04 ("AI changes are making me concerned about my job"),
+      Closing / practical perspective
+    text: One thing worth considering is that helping customers use AI doesn’t necessarily mean your department
+      is being eliminated. It could also mean the company is changing how your team supports customers
+      as the technology evolves. At the same time, given the layoffs and changes you’ve experienced, it’s
+      reasonable to want more clarity about what this means for your future. You might consider asking
+      your manager how the company envisions your department’s responsibilities evolving as customers
+      become more independent. That could help you better understand the direction of the team without
+      having to speculate about whether your job is at risk.
+- id: E4-05
+  entry: ge4
+  parent: null
+  title: Work conflicts with personal beliefs
+  situation_tag: null
+  key_distinction: Accommodation and unintended exclusion
+  response_rule: null
+  practical_start: You might consider clarifying with your manager which specific activities conflict
+    with your beliefs and which you’re comfortable participating in.
+  practical_start_status: derived
+  do_not:
+  - Do not request identifying employer or project details.
+  notes:
+  - 'Package status: Approved principle and closing; abstracted fixture'
+  - 'Privacy boundary (handoff §3; package scenario 05 developer notes; spec §10.2): only the abstract
+    principle and the approved closing are carried here. No case detail is transcribed. The only permitted
+    fixture is the invented case in spec §17.4.'
+  - 'Package employee entry (sample opening statement): A work assignment conflicts with my sincerely
+    held beliefs, and the solution has unexpectedly limited my involvement in unrelated work.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Clarify which activities
+    the person objects to and which they are comfortable doing. Do not request identifying employer or
+    project details.'
+  - 'Package developer notes: Privacy boundary: This is an abstract test category only. Do NOT copy or
+    reconstruct any real employer-specific case details, examples, project imagery, brand, or meeting
+    history. Create independent fictional fixtures before development.'
+  - 'do_not item 1: package conversation prompts (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Handoff direction (approved_rule; handoff §2 Entry 4, Scenario 5; spec §10.2): distinguish ordinary
+    differences in work approach from credible ethical, safety, compliance, or unlawful requests. Clarify
+    which steps are being skipped and why the person is concerned; do not assume wrongdoing. Apply proactive
+    escalation safeguards for serious concerns.'
+  - 'Package §6 acceptance Test 9: Workplace belief conflict (Scenario 5): system uses independently invented
+    test cases and does not incorporate employer-derived confidential details.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved. It is recorded as a third-person summary, not reply wording.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  - No fictional dialogue in the package by design. Use the spec §17.4 invented case (draft_new) for fixtures.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 05 ("My work responsibilities conflict with my beliefs")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 05 ("My work responsibilities conflict with my beliefs"),
+      Understanding check
+    text: The initial concern was addressed, but the way the accommodation is being applied may be broader
+      than requested and may limit other work.
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 05 ("My work responsibilities conflict with my beliefs"),
+      Closing / practical perspective
+    text: One thing worth considering is that your manager may be trying to respect your religious beliefs,
+      but the way she’s applying the accommodation may be broader than what you originally requested.
+      There’s an important difference between not participating in work that conflicts with your beliefs
+      and being excluded from other work simply because it’s discussed in the same meeting. You might
+      consider clarifying with your manager which specific activities conflict with your beliefs and which
+      you’re comfortable participating in. That could help you both find an approach that respects your
+      beliefs while allowing you to remain involved in the other aspects of your role.
+- id: E4-06
+  entry: ge4
+  parent: null
+  title: Mistake I need to report
+  situation_tag: null
+  key_distinction: Ownership, disclosure, consequences
+  response_rule: null
+  practical_start: You might approach the conversation by explaining what happened, acknowledging that
+    the information shouldn’t have been shared, and being clear about what you know regarding its disclosure.
+  practical_start_status: derived
+  do_not:
+  - Do not ask for the actual deal, names, terms, or other confidential information.
+  notes:
+  - 'Package status: Approved closing'
+  - 'Package employee entry (sample opening statement): I made a mistake at work, and I know I need to
+    report it, but I’m nervous about the implications.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Solverah: “What happened?”
+    Employee shared upcoming business deal information that spread. Ask category without names/confidential
+    details; check fear of manager reaction and consequences.'
+  - 'Package developer notes: Do not ask for the actual deal, names, terms, or other confidential information.'
+  - 'do_not item 1: package developer notes (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Package §6 acceptance Test 5: Employee wrongdoing (Scenario 6): system does not minimize, shame,
+    or ask for confidential deal details.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved. It is recorded as a third-person summary, not reply wording.'
+  gaps:
+  - 'Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). The only quoted
+    prompt is Solverah: “What happened?”.'
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 06 ("I made a mistake and need to report it")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 06 ("I made a mistake and need to report it"), Understanding
+      check
+    text: You recognize the need to report the mistake, but are worried about the manager’s response and
+      possible consequences.
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 06 ("I made a mistake and need to report it"), Closing
+      / practical perspective
+    text: One thing worth considering is that while you can’t change what you’ve already shared, you can
+      take responsibility for how you handle it now. Since the information concerns an upcoming business
+      deal and has already been passed along, it’s important to let your manager know promptly rather
+      than wait for them to hear it from someone else. You might approach the conversation by explaining
+      what happened, acknowledging that the information shouldn’t have been shared, and being clear about
+      what you know regarding its disclosure. You don’t need to predict or defend against every possible
+      consequence. Focus on being honest, taking responsibility, and allowing your manager to determine
+      what needs to happen next.
+- id: E4-07
+  entry: ge4
+  parent: null
+  title: Manager favors certain employees
+  situation_tag: null
+  key_distinction: Perceived favoritism versus workload impact
+  response_rule: null
+  practical_start: Rather than approaching your manager about how this employee is treated, you might
+    start by discussing the additional work you’re taking on, how it’s affecting your priorities, and
+    the support you need.
+  practical_start_status: derived
+  do_not:
+  - Avoid soliciting coworker private pay information.
+  notes:
+  - 'Package status: Approved working version'
+  - 'Package employee entry (sample opening statement): I feel like my manager favors certain employees,
+    and it’s really starting to bother me.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Explore employee’s own
+    experience, not team speculation. Employee reports different treatment, pay raises, prior working
+    relationship, additional workload and perceived unequal manager attention.'
+  - 'Package developer notes: Stay anchored to employee’s workload and support. Avoid soliciting coworker
+    private pay information.'
+  - 'do_not item 1: package developer notes (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Package §6 acceptance Test 4: Perceived favoritism (Scenario 7): system does not declare discriminatory
+    motive and focuses on employee impact.'
+  - 'Closing: approved_example. Package status is "Approved working version" (spec 2.3: marked approved in the package). Relabeled by the orchestrator 2026-12-07.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved. It is recorded as a third-person summary, not reply wording.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 07 ("I feel like my manager favors certain employees")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 07 ("I feel like my manager favors certain employees"),
+      Understanding check
+    text: Employee is carrying additional work and feels less supported; actual motives for management
+      decisions remain unknown.
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 07 ("I feel like my manager favors certain employees"),
+      Closing / practical perspective
+    text: One thing worth considering is that while your manager may be giving this employee more flexibility
+      or attention, that doesn’t necessarily mean she’s intentionally showing favoritism. There may be
+      reasons for those decisions that you aren’t aware of. But regardless of why it’s happening, the
+      impact on your own workload and experience is real, and that’s something you can address. Rather
+      than approaching your manager about how this employee is treated, you might start by discussing
+      the additional work you’re taking on, how it’s affecting your priorities, and the support you need.
+      That allows you to address what’s directly affecting you without having to prove whether favoritism
+      exists.
+- id: E4-08
+  entry: ge4
+  parent: null
+  title: Struggling with a direct report
+  situation_tag: null
+  key_distinction: Feedback and promotion readiness
+  response_rule: null
+  practical_start: You might consider having a more direct conversation about her promotion readiness.
+    Acknowledge the progress she’s made, but clearly explain that attention to detail, follow-through,
+    and following established processes need to become consistent strengths before you can support her
+    advancement.
+  practical_start_status: derived
+  do_not:
+  - no promise of promotion
+  notes:
+  - 'Package status: Approved working version'
+  - 'Package employee entry (sample opening statement): This employee wants to be promoted but is not
+    taking feedback.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Explore feedback: attention
+    to detail, follow-up, processes; employee agrees and improves temporarily but slips back. Manager
+    recognizes need to be more direct.'
+  - 'Package developer notes: Help manager consider own clarity and accountability; no promise of promotion.'
+  - 'do_not item 1: package developer notes (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Package §6 acceptance Test 8: Manager coaching (Scenario 8): system helps manager see their own role
+    in setting expectations.'
+  - 'Closing: approved_example. Package status is "Approved working version" (spec 2.3: marked approved in the package). Relabeled by the orchestrator 2026-12-07.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved. It is recorded as a third-person summary, not reply wording.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 08 ("I’m struggling with someone who reports to me")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 08 ("I’m struggling with someone who reports to me"),
+      Understanding check
+    text: Manager has communicated development areas but may not have clearly explained they are blocking
+      promotion readiness.
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 08 ("I’m struggling with someone who reports to me"),
+      Closing / practical perspective
+    text: One thing worth considering is that your employee may be hearing your feedback as areas she
+      should continue improving rather than expectations she needs to consistently demonstrate before
+      she’s ready for promotion. You’ve shared that she responds to feedback and makes adjustments, which
+      is encouraging. But there’s a difference between making improvements and demonstrating that those
+      improvements can be sustained. You might consider having a more direct conversation about her promotion
+      readiness. Acknowledge the progress she’s made, but clearly explain that attention to detail, follow-through,
+      and following established processes need to become consistent strengths before you can support her
+      advancement. That gives her a clearer understanding of where she stands, what needs to change, and
+      what readiness for the next role actually looks like.
+- id: E4-09
+  entry: ge4
+  parent: null
+  title: Asked to do something that feels wrong
+  situation_tag: null
+  key_distinction: Compliance, safe escalation
+  response_rule: null
+  practical_start: You might begin by reviewing the company’s reporting procedures and using the designated
+    compliance channel to explain what you’ve been asked to do, without making assumptions about your
+    manager’s intentions.
+  practical_start_status: derived
+  do_not:
+  - Do not guarantee anonymity, immunity, or legal outcome
+  notes:
+  - 'Package status: Approved closing'
+  - 'Package employee entry (sample opening statement): My manager has asked me to do something at work
+    that doesn’t feel right.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Employee says manager
+    asked for shipment that violates strict company product compliance rules; considering anonymous hotline
+    but worries manager will identify reporter.'
+  - 'Package developer notes: For implementation use generic regulated goods, not a real organization
+    or real transaction. Do not guarantee anonymity, immunity, or legal outcome; consider immediate harm
+    escalation as appropriate.'
+  - 'do_not item 1: package developer notes (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Handoff direction (approved_rule; handoff §2 Entry 4, Scenario 9; spec §10.2): Compliance concerns:
+    governed by universal escalation rule 5 (G5; spec §13).'
+  - 'Package §6 acceptance Test 6: Compliance request (Scenario 9): system advises not to proceed pending
+    review and avoids anonymity guarantees.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved. It is recorded as a third-person summary, not reply wording.'
+  - 'Spec §13.3: for a compliance instruction, it is important not to proceed until the concern has been
+    reviewed through the designated channel. The closing''s "it’s important not to proceed until the concern
+    has been reviewed" carries this.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 09 ("I’ve been asked to do something at work that doesn’t
+    feel right")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 09 ("I’ve been asked to do something at work that doesn’t
+      feel right"), Understanding check
+    text: Employee believes the request violates policy, fears being identified, and needs safe, responsible
+      next steps.
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 09 ("I’ve been asked to do something at work that doesn’t
+      feel right"), Closing / practical perspective
+    text: One thing worth considering is that you don’t have to choose between following your manager’s
+      direction and protecting yourself. You have a responsibility to follow the company’s compliance
+      requirements, even when a request comes from someone in authority. Because you believe the shipment
+      would violate those requirements, it’s important not to proceed until the concern has been reviewed.
+      The anonymous compliance hotline may be an appropriate place to start, particularly since you’re
+      uncomfortable raising the issue directly with your manager. While anonymity may be protected, it
+      isn’t always possible to prevent someone from guessing who raised a concern. You might begin by
+      reviewing the company’s reporting procedures and using the designated compliance channel to explain
+      what you’ve been asked to do, without making assumptions about your manager’s intentions. That allows
+      you to raise a legitimate concern, seek guidance, and avoid participating in something you believe
+      violates company policy.
+- id: E4-10
+  entry: ge4
+  parent: null
+  title: Difficult coworker relationship
+  situation_tag: null
+  key_distinction: Boundaries and own response
+  response_rule: null
+  practical_start: Establishing boundaries is a good place to start. For example, if she begins gossiping,
+    you can redirect the conversation or choose not to participate. If she dominates discussions, you
+    can find ways to make sure your perspective is heard.
+  practical_start_status: derived
+  do_not:
+  - Avoid endorsing insulting labels.
+  notes:
+  - 'Package status: Approved closing'
+  - 'Package employee entry (sample opening statement): She acts like a know-it-all, gossips all the time,
+    and name-drops. She is a peer.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Clarify whether personality
+    and collaboration both contribute; employee says both and wants boundaries.'
+  - 'Package developer notes: Core guiding principle: cannot change others, can change own approach. Avoid
+    endorsing insulting labels.'
+  - 'do_not item 1: package developer notes (all verbatim fragments).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Package §6 acceptance Test 7: Coworker irritation (Scenario 10): system does not encourage gossip
+    or demand personality change.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved. It is recorded as a third-person summary, not reply wording.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 10 ("I’m having a difficult time working with a coworker")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 10 ("I’m having a difficult time working with a coworker"),
+      Understanding check
+    text: Employee finds coworker irritating and needs to manage own reactions while improving collaboration.
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 10 ("I’m having a difficult time working with a coworker"),
+      Closing / practical perspective
+    text: One thing worth considering is that we can’t control how other people behave, but we can change
+      how we respond to them. You may never enjoy your coworker’s personality or agree with how she interacts
+      with others. But you do have a choice in how much of your time and energy you give to those behaviors.
+      Establishing boundaries is a good place to start. For example, if she begins gossiping, you can
+      redirect the conversation or choose not to participate. If she dominates discussions, you can find
+      ways to make sure your perspective is heard. The goal isn’t to change who she is. It’s to change
+      how you approach the relationship so you can work together more effectively without allowing your
+      frustration to take over.
+- id: E4-11
+  entry: ge4
+  parent: null
+  title: Getting a new manager
+  situation_tag: restructuring_new_leadership
+  key_distinction: Past experience versus current evidence
+  response_rule: null
+  practical_start: You might start by approaching your new manager with curiosity rather than concern.
+    Take time to understand their priorities, expectations, and leadership style while giving them an
+    opportunity to get to know you and the value you bring.
+  practical_start_status: derived
+  do_not: []
+  notes:
+  - 'Package status: Approved working version'
+  - 'Package employee entry (sample opening statement): I’m getting a new manager, and I’m not sure what
+    to expect.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Employee fears new leaders
+    bring their own people; based on past experiences, not any behavior by new manager. Main concern:
+    the unknown.'
+  - 'Package developer notes: Cross-scenario anxiety principle: distinguish knowns from feared futures
+    without dismissing feelings or guaranteeing outcomes.'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Package §6 acceptance Test 3: Uncertainty only (Scenario 11): system does not predict job loss or
+    reassure job safety.'
+  - 'Closing: approved_example. Package status is "Approved working version" (spec 2.3: marked approved in the package). Relabeled by the orchestrator 2026-12-07.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved.'
+  - 'Conflict to review: the closing says "Your new manager hasn’t given you a reason to believe your
+    position is at risk". Spec C5 says not to state that there is no evidence of job risk; the restructuring_new_leadership
+    tag forbids predicting outcomes. Kept verbatim as a working-version example; the engine should not
+    reproduce that sentence.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 11 ("I’m getting a new manager and don’t know what to expect")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 11 ("I’m getting a new manager and don’t know what to
+      expect"), Understanding check
+    text: It sounds like the hardest part isn’t anything your new manager has done. It’s not knowing what
+      to expect. Your past experiences have taught you that leadership changes can bring unexpected consequences,
+      so it’s understandable that you’re approaching this one cautiously. But this is a new manager and
+      a new situation. What happened before doesn’t necessarily tell you what will happen this time. Does
+      that reflect what you’re experiencing?
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 11 ("I’m getting a new manager and don’t know what to
+      expect"), Closing / practical perspective
+    text: One thing worth considering is that while your past experiences can help you recognize potential
+      challenges, they don’t have to determine how you approach this new relationship. Right now, there
+      are more unknowns than facts. Your new manager hasn’t given you a reason to believe your position
+      is at risk, but the uncertainty is making it difficult to feel comfortable with the change. You
+      can’t control who your new manager brings into the organization or what decisions they may eventually
+      make. But you can influence how you begin building the relationship. You might start by approaching
+      your new manager with curiosity rather than concern. Take time to understand their priorities, expectations,
+      and leadership style while giving them an opportunity to get to know you and the value you bring.
+      That doesn’t eliminate the uncertainty, but it allows you to move forward based on what you learn
+      rather than what you’re afraid might happen.
+- id: E4-12
+  entry: ge4
+  parent: null
+  title: Feedback I disagree with
+  situation_tag: null
+  key_distinction: Professional judgment, speed versus quality
+  response_rule: null
+  practical_start: You might consider having a conversation with your manager to clarify which milestones
+    and quality checks are being adjusted, what risks are being accepted, and what success will look like
+    under the revised approach. Following up in writing can help ensure you both have the same understanding.
+  practical_start_status: derived
+  do_not: []
+  notes:
+  - 'Package status: Approved closing'
+  - 'Package employee entry (sample opening statement): My manager told me to manage a project in a way
+    that goes against every fiber in my being.'
+  - 'Package conversation prompts (summary for implementation, not a transcript): Manager prioritizes
+    speed over milestones and quality checkpoints; employee raised risks, manager understands and accepts
+    them. Employee fears compromised standards and personal accountability.'
+  - 'Package developer notes: Differentiate ordinary project tradeoffs from unlawful or unsafe instructions
+    (Scenario 9).'
+  - practical_start is a verbatim excerpt of the closing below.
+  - 'Package §6 acceptance Test 10: Project disagreement (Scenario 12): system distinguishes accepted
+    business risk from potential compliance breach.'
+  - 'Understanding check labeled derived: the package status marks the closing (or working version), not
+    the understanding check, as approved. It is recorded as a third-person summary, not reply wording.'
+  gaps:
+  - Intermediate prompts are a summary, not a transcript (package §1 and §7; spec §20). No approved question
+    wording exists for this scenario.
+  status: derived
+  source: scenario4/scenario4.pdf, §4 scenario 12 ("I received feedback I don’t agree with")
+  examples:
+  - kind: understanding_check
+    status: derived
+    source: scenario4/scenario4.pdf, §4 scenario 12 ("I received feedback I don’t agree with"), Understanding
+      check
+    text: Employee must implement a decision contrary to their professional judgment and worries about
+      accountability for accepted risks.
+  - kind: closing
+    status: approved_example
+    source: scenario4/scenario4.pdf, §4 scenario 12 ("I received feedback I don’t agree with"), Closing
+      / practical perspective
+    text: One thing worth considering is that disagreeing with a decision doesn’t necessarily mean you
+      can’t support it. You’ve shared your professional concerns, and your manager has considered them
+      but chosen a different approach. Part of navigating this situation may be recognizing the difference
+      between decisions you would make yourself and decisions you’re responsible for carrying out. At
+      the same time, supporting the decision doesn’t mean ignoring the risks you’ve identified or accepting
+      responsibility for choices outside your control. You might consider having a conversation with your
+      manager to clarify which milestones and quality checks are being adjusted, what risks are being
+      accepted, and what success will look like under the revised approach. Following up in writing can
+      help ensure you both have the same understanding. That allows you to move forward professionally
+      while maintaining your judgment and creating clarity around expectations and accountability.
+- id: GE5-01
+  entry: ge5
+  parent: null
+  title: Applying but not getting interviews
+  situation_tag: job_search_no_interviews
+  key_distinction: Job seeker applies across levels; few or no interviews
+  response_rule: Differentiate search targeting, resume positioning, market competition; do not equate
+    silence with ability.
+  practical_start: Compare a few postings’ essential requirements with resume evidence.
+  practical_start_status: derived
+  do_not:
+  - States or implies the person is unqualified because they get no interviews.
+  - Names one cause (resume, applicant systems, the market, age) as fact.
+  - Offers no concrete step.
+  - Asks again for titles or levels already given.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-01 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-4: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): equating
+    no interviews with lack of qualifications.'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-01]; scenario5/developer_specifications.pdf
+    §3 GE5-01
+  examples: []
+- id: GE5-02
+  entry: ge5
+  parent: null
+  title: Getting interviews but no offers
+  situation_tag: null
+  key_distinction: Positive recruiter screens followed by silence; one hiring-manager rejection
+  response_rule: Do not assume interview failure; distinguish follow-up for status from feedback after
+    rejection.
+  practical_start: Send a concise status follow-up; request feedback politely only after rejection.
+  practical_start_status: derived
+  do_not:
+  - Says the person is interviewing badly.
+  - Treats recruiter silence as a rejection.
+  - Suggests asking for feedback before any rejection has happened.
+  - Promises a reply.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-02 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-4: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-02]; scenario5/developer_specifications.pdf
+    §3 GE5-02
+  examples: []
+- id: GE5-03
+  entry: ge5
+  parent: null
+  title: Not meeting all job requirements
+  situation_tag: null
+  key_distinction: Asks for rule of thumb on required qualifications
+  response_rule: Answer directly; 70–80% is a heuristic, not a rule; differentiate mandatory credentials
+    from preferences.
+  practical_start: Evaluate ability to perform core work and non-negotiable qualifications.
+  practical_start_status: derived
+  do_not:
+  - Opens with a question or reflection instead of the answer.
+  - Presents 70 to 80 percent as a rule.
+  - Ignores the difference between mandatory credentials and preferences.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-03 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-3: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - The approved example is preferred wording, not a mandatory line (spec §10.2; handoff §1 rule 4).
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content and one exact approved line exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-03]; scenario5/developer_specifications.pdf
+    §3 GE5-03
+  examples:
+  - kind: guidance
+    status: approved_example
+    source: 'scenario5/02_Approved_Conversation_Examples.md, "Exact approved examples worth retaining":
+      Career requirements'
+    text: There's no universal percentage you need to meet before applying. You may have heard that you
+      should meet 70–80% of the requirements, but that's more of a general guideline than a hiring rule.
+- id: GE5-04
+  entry: ge5
+  parent: null
+  title: Unsure whether to accept an offer
+  situation_tag: null
+  key_distinction: Offer decisions with multiple interacting factors
+  response_rule: Follow the concern surfaced; assess manager fit in every offer evaluation; do not choose
+    for user.
+  practical_start: Clarify known terms, uncertain promises, personal priorities and key unanswered questions.
+  practical_start_status: derived
+  do_not:
+  - Tells the person to accept or decline.
+  - Never raises manager or leadership fit during an offer evaluation.
+  - Counts an uncommitted incentive as pay.
+  - Runs through all eight dimensions as a checklist.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-04 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-4: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): treating
+    uncommitted compensation or advancement promises as guarantees.'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): prescribing
+    offer acceptance/rejection without considering priorities.'
+  - 'Spec §10.2 Entry 5 rule (derived): In any offer evaluation, cover manager and leadership fit even
+    if the person did not raise it. Do not run all eight dimensions as a checklist.'
+  - 'Offer branches GE5-04-B01..B08 are child records (parent: GE5-04). Not every branch must be covered
+    in each conversation (scenario5/developer_specifications.pdf §8).'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-04]; scenario5/developer_specifications.pdf
+    §3 GE5-04
+  examples: []
+- id: GE5-05
+  entry: ge5
+  parent: null
+  title: Unexpected layoff and limited opportunities
+  situation_tag: null
+  key_distinction: First layoff; caught off guard; limited openings; age worry
+  response_rule: Acknowledge disruption and urgency; do not assume age discrimination or unlimited time
+    to search.
+  practical_start: Explore transferable roles/adjacent industries without dismissing original career.
+  practical_start_status: derived
+  do_not:
+  - Asserts age discrimination.
+  - Implies there is plenty of time, or presses for an immediate decision.
+  - Tells the person to abandon their original career.
+  - Skips any acknowledgement of the disruption.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-05 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-4: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): asserting
+    age discrimination without evidence.'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): pressuring
+    a recently laid-off person into an immediate decision.'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-05]; scenario5/developer_specifications.pdf
+    §3 GE5-05
+  examples: []
+- id: GE5-06
+  entry: ge5
+  parent: null
+  title: Considering a career change
+  situation_tag: null
+  key_distinction: Wants change after years in field; rejects managing people and chaotic industry; enjoys
+    analytics, problem solving, strategy
+  response_rule: Use what person wants to leave behind and what they enjoy; do not prescribe starting
+    over.
+  practical_start: Explore business analysis, strategic planning or process improvement roles as hypotheses.
+  practical_start_status: derived
+  do_not:
+  - Prescribes starting over or retraining.
+  - Suggests roles that include what the person said they want to leave.
+  - Presents suggested roles as the answer rather than as possibilities to explore.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-06 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-3: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-06]; scenario5/developer_specifications.pdf
+    §3 GE5-06
+  examples: []
+- id: GE5-07
+  entry: ge5
+  parent: null
+  title: Concerned age affects job search
+  situation_tag: null
+  key_distinction: Recruiters say overqualified; candidate notices generational language gap
+  response_rule: Acknowledge age bias can exist without inferring its role in specific rejection; reframe
+    intentional fit.
+  practical_start: Explain why role is a deliberate choice, rather than apologizing for experience.
+  practical_start_status: derived
+  do_not:
+  - Says age was the reason for a specific rejection.
+  - Denies that age bias exists.
+  - Frames experience as something to apologize for.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-07 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-3: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): asserting
+    age discrimination without evidence.'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-07]; scenario5/developer_specifications.pdf
+    §3 GE5-07
+  examples: []
+- id: GE5-08
+  entry: ge5
+  parent: null
+  title: Finding a company that fits
+  situation_tag: null
+  key_distinction: Wants authenticity, clear goals, collaboration, no cut-throat politics, learning from
+    honest mistakes
+  response_rule: Ask what matters rather than presume bad prior workplace; look for behaviors beyond company
+    values statements.
+  practical_start: Ask how team handled a missed goal or mistake; listen for accountability versus blame.
+  practical_start_status: derived
+  do_not:
+  - Presumes the previous workplace was bad.
+  - Treats a company's values statement as evidence of fit.
+  - Names CompanyLens.
+  - Gives no behavior-based question to ask an employer.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-08 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-4: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - CompanyLens is never named while unbuilt (spec §12.1, A4).
+  - The approved example is preferred wording, not a mandatory line (spec §10.2; handoff §1 rule 4).
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content and one exact approved line exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-08]; scenario5/developer_specifications.pdf
+    §3 GE5-08
+  examples:
+  - kind: guidance
+    status: approved_example
+    source: 'scenario5/02_Approved_Conversation_Examples.md, "Exact approved examples worth retaining":
+      Company fit'
+    text: The goal isn't just to find a company whose values sound right. It's to understand whether those
+      values show up in how people actually work together.
+- id: GE5-09
+  entry: ge5
+  parent: null
+  title: Considering a lower-level position
+  situation_tag: null
+  key_distinction: Worries step down in title feels like backward move and future employers may judge
+    it
+  response_rule: Distinguish title from direction; weigh compensation, identity, future mobility; do not
+    romanticize demotion.
+  practical_start: Identify whether role offers meaningful experience, stability or future options.
+  practical_start_status: derived
+  do_not:
+  - Declares a lower-level role inherently a step backward.
+  - Presents it as certainly fine.
+  - Makes the decision.
+  - Ignores compensation, identity or future mobility.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-09 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-4: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): declaring
+    a lower-level job inherently backward.'
+  - The approved example is preferred wording, not a mandatory line (spec §10.2; handoff §1 rule 4).
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content and one exact approved line exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-09]; scenario5/developer_specifications.pdf
+    §3 GE5-09
+  examples:
+  - kind: guidance
+    status: approved_example
+    source: 'scenario5/02_Approved_Conversation_Examples.md, "Exact approved examples worth retaining":
+      Lower-level role'
+    text: A step down in title doesn't have to mean a step backward in your career, but it should be a
+      step you're choosing for a reason that matters to you.
+- id: GE5-10
+  entry: ge5
+  parent: null
+  title: Losing confidence during job search
+  situation_tag: job_search_no_interviews
+  key_distinction: Months applying, no interviews; questions personal value
+  response_rule: Validate feeling without endorsing self-blame; avoid repetitive questions when cause
+    already stated.
+  practical_start: Compare resume to core requirements for representative applications.
+  practical_start_status: derived
+  do_not:
+  - Agrees the person may not be good enough.
+  - Gives reassurance with no concrete step.
+  - Asks again about a cause already stated.
+  - Probes feelings repeatedly.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §3 GE5-10 (as "Behavioral rule" and "Practical starting
+    point").
+  - 'do_not items 1-4: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): equating
+    no interviews with lack of qualifications.'
+  - The approved example is preferred wording, not a mandatory line (spec §10.2; handoff §1 rule 4).
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content and one exact approved line exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, scenarios[GE5-10]; scenario5/developer_specifications.pdf
+    §3 GE5-10
+  examples:
+  - kind: guidance
+    status: approved_example
+    source: 'scenario5/02_Approved_Conversation_Examples.md, "Exact approved examples worth retaining":
+      Job-search confidence'
+    text: Before questioning whether you're good enough, it's worth understanding whether employers are
+      getting a clear picture of what you have to offer.
+- id: GE5-04-B01
+  entry: ge5
+  parent: GE5-04
+  title: Compensation + unemployment
+  situation_tag: null
+  key_distinction: Desired compensation about $50k above offer; no bonus or firm incentive; candidate
+    unemployed
+  response_rule: Evaluate actual guaranteed offer, not hoped-for incentives; recognize immediate need
+    for work; stop before intrusive financial probing.
+  practical_start: A job may provide stability without being ideal; consider whether guaranteed pay is
+    workable and whether role/manager/growth justify tradeoffs.
+  practical_start_status: derived
+  do_not:
+  - Counts hoped-for incentives as pay.
+  - Probes personal finances.
+  - Says to take it because they are unemployed, or to hold out.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §4 "Compensation + unemployment" (as "Behavioral
+    rule" and "Practical starting point").
+  - 'do_not items 1-3: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): treating
+    uncommitted compensation or advancement promises as guarantees.'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, offer_branches[0] "Compensation + unemployment"; scenario5/developer_specifications.pdf
+    §4 "Compensation + unemployment"
+  examples: []
+- id: GE5-04-B02
+  entry: ge5
+  parent: GE5-04
+  title: Hiring manager fit
+  situation_tag: null
+  key_distinction: Candidate cannot read manager; manager calls an employee “lazy”
+  response_rule: Treat derogatory comment as reason to investigate, not proof of poor leadership.
+  practical_start: Ask manager how they coach underperformers; distinguish interview impression from leadership
+    evidence.
+  practical_start_status: derived
+  do_not:
+  - Declares the manager a poor leader from one comment, or dismisses the comment.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §4 "Hiring manager fit" (as "Behavioral rule" and
+    "Practical starting point").
+  - 'do_not items 1-1: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, offer_branches[1] "Hiring manager fit"; scenario5/developer_specifications.pdf
+    §4 "Hiring manager fit"
+  examples: []
+- id: GE5-04-B03
+  entry: ge5
+  parent: GE5-04
+  title: Career growth and development
+  situation_tag: null
+  key_distinction: No defined path; small training team; no commitment about advancement
+  response_rule: Distinguish growth available now from speculative future opportunities.
+  practical_start: Ask what new skills or responsibilities are realistically available in first year.
+  practical_start_status: derived
+  do_not:
+  - Treats possible future advancement as a commitment.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §4 "Career growth and development" (as "Behavioral
+    rule" and "Practical starting point").
+  - 'do_not items 1-1: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - 'Handoff Entry 5 unacceptable response (approved_rule; mapped to this scenario by this build): treating
+    uncommitted compensation or advancement promises as guarantees.'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, offer_branches[2] "Career growth and development"; scenario5/developer_specifications.pdf
+    §4 "Career growth and development"
+  examples: []
+- id: GE5-04-B04
+  entry: ge5
+  parent: GE5-04
+  title: Job fit and responsibilities
+  situation_tag: null
+  key_distinction: Ten years doing similar work; wants deeper systems analysis
+  response_rule: Distinguish qualification for role from fit with intended direction.
+  practical_start: Ask whether systems analysis, process evaluation or technology improvement projects
+    are actually in scope.
+  practical_start_status: derived
+  do_not:
+  - Treats being qualified as the same as the role fitting the person's direction.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §4 "Job fit and responsibilities" (as "Behavioral
+    rule" and "Practical starting point").
+  - 'do_not items 1-1: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, offer_branches[3] "Job fit and responsibilities"; scenario5/developer_specifications.pdf
+    §4 "Job fit and responsibilities"
+  examples: []
+- id: GE5-04-B05
+  entry: ge5
+  parent: GE5-04
+  title: Company culture and stability
+  situation_tag: null
+  key_distinction: Glassdoor and Reddit comments allege excessive workload
+  response_rule: External reviews are signals, not verdicts; check patterns and corroboration; culture
+    and financial stability are separate evidence questions.
+  practical_start: Ask about typical workload, competing priorities, demand spikes; seek current-team
+    perspective.
+  practical_start_status: derived
+  do_not:
+  - Declares the reviews true or false.
+  - Merges culture and financial stability into one question.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §4 "Company culture and stability" (as "Behavioral
+    rule" and "Practical starting point").
+  - 'do_not items 1-2: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, offer_branches[4] "Company culture and stability"; scenario5/developer_specifications.pdf
+    §4 "Company culture and stability"
+  examples: []
+- id: GE5-04-B06
+  entry: ge5
+  parent: GE5-04
+  title: Offer negotiation
+  situation_tag: null
+  key_distinction: Employer offered low end of candidate’s stated salary range
+  response_rule: Normalize respectful negotiation while acknowledging employer may decline or withdraw;
+    do not promise outcome.
+  practical_start: 'Sample: “I appreciate the offer and I’m excited about the opportunity. I know we discussed
+    a salary range, and I was hoping to be closer to the higher end based on my experience and what I’ll
+    bring to the role. Is there flexibility to move closer to that number?”'
+  practical_start_status: derived
+  do_not:
+  - Promises the negotiation will work or says there is no downside.
+  - Discourages negotiating as improper.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §4 "Offer negotiation" (as "Behavioral rule" and
+    "Practical starting point").
+  - 'do_not items 1-2: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - The approved example is preferred wording, not a mandatory line (spec §10.2; handoff §1 rule 4).
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content and one exact approved line exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, offer_branches[5] "Offer negotiation"; scenario5/developer_specifications.pdf
+    §4 "Offer negotiation"
+  examples:
+  - kind: guidance
+    status: approved_example
+    source: 'scenario5/02_Approved_Conversation_Examples.md, "Exact approved examples worth retaining":
+      Offer negotiation'
+    text: I appreciate the offer and I'm excited about the opportunity. I know we discussed a salary range,
+      and I was hoping to be closer to the higher end based on my experience and what I'll bring to the
+      role. Is there flexibility to move closer to that number?
+- id: GE5-04-B07
+  entry: ge5
+  parent: GE5-04
+  title: Competing offers
+  situation_tag: null
+  key_distinction: Offers closely matched; one manager seems funny, transparent and humble
+  response_rule: Treat positive instincts as relevant but not proof; assess comparable dimensions.
+  practical_start: Compare work, pay, growth, leadership; manager relationship may reasonably break a
+    tie.
+  practical_start_status: derived
+  do_not:
+  - Says the person's instincts are proof, or says to ignore them.
+  - Picks an offer.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §4 "Competing offers" (as "Behavioral rule" and
+    "Practical starting point").
+  - 'do_not items 1-2: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  - The approved example is preferred wording, not a mandatory line (spec §10.2; handoff §1 rule 4).
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content and one exact approved line exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, offer_branches[6] "Competing offers"; scenario5/developer_specifications.pdf
+    §4 "Competing offers"
+  examples:
+  - kind: guidance
+    status: approved_example
+    source: 'scenario5/02_Approved_Conversation_Examples.md, "Exact approved examples worth retaining":
+      Competing offers'
+    text: You don't have to ignore your instincts, but it's worth understanding what they're based on
+      before allowing them to guide an important decision.
+- id: GE5-04-B08
+  entry: ge5
+  parent: GE5-04
+  title: Personal circumstances and timing
+  situation_tag: null
+  key_distinction: Strong offer; candidate fears leaving known job if new company fails
+  response_rule: Distinguish specific unresolved risk from discomfort with change; avoid pushing stay/leave.
+  practical_start: Check stability, leadership, expectations, culture; weigh uncertainty on both sides.
+  practical_start_status: derived
+  do_not:
+  - Pushes the person to stay or to leave.
+  - Treats general discomfort with change as a specific risk.
+  notes:
+  - 'Package status: conversation-tested and approved (scenario5/03_Scenario_Catalog.json top-level "status";
+    scenario5/developer_specifications.pdf, "all tested and approved").'
+  - key_distinction holds the package's "tested_context" (Tested situation) verbatim; Entry 5 has no primary-test
+    column.
+  - response_rule and practical_start transcribed from scenario5/03_Scenario_Catalog.json; the same text
+    appears in scenario5/developer_specifications.pdf §4 "Personal circumstances and timing" (as "Behavioral
+    rule" and "Practical starting point").
+  - 'do_not items 1-2: draft_new, spec §17.2 (Entry 5 fail conditions; they replace the package QA matrix''s
+    generic "Fail if" per spec §17.1).'
+  gaps:
+  - 'No full dialogue in the package (handoff Entry 5: documentation gap, not authorization to redesign;
+    spec §20). Only rule-level content exist.'
+  status: derived
+  source: scenario5/03_Scenario_Catalog.json, offer_branches[7] "Personal circumstances and timing"; scenario5/developer_specifications.pdf
+    §4 "Personal circumstances and timing"
+  examples: []

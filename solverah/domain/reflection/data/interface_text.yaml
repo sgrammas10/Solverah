@@ -1,0 +1,117 @@
+# Reflection Engine fixed interface text (spec §9.1, §9.3, §14) and
+# preferred wording (spec §4, §9.3, §10.2). Wave 1B content track.
+# Fixed strings are compared in tests after normalizing apostrophe style
+# (spec §9.1). Preferred wording is used when relevant, never as a
+# mandatory line (handoff §1 rule 4).
+items:
+  # ---- parent prompt -------------------------------------------------
+  - id: prompt
+    kind: prompt
+    entry: null
+    text: "What are you navigating right now in your career?"
+    status: assumption
+    source: "spec §9.1 (A6, spec §19); the parent prompt in every entry package"
+
+  # ---- entry labels ----------------------------------------------------
+  - id: ge1
+    kind: entry_label
+    entry: ge1
+    text: "I'm questioning whether my job is still right for me."
+    status: approved_rule
+    source: "spec §9.1; handoff §2 Entry 1 heading; handoff §1 rule 4 (labels are fixed)"
+  - id: ge2
+    kind: entry_label
+    entry: ge2
+    text: "Things have changed or seem to be changing with my manager or company leadership."
+    status: approved_rule
+    source: "spec §9.1; handoff §2 Entry 2 heading; handoff §1 rule 4 (labels are fixed)"
+  - id: ge3
+    kind: entry_label
+    entry: ge3
+    text: "I'm questioning whether my career is heading in the right direction."
+    status: approved_rule
+    source: "spec §9.1; handoff §2 Entry 3 heading; handoff §1 rule 4 (labels are fixed)"
+  - id: ge4
+    kind: entry_label
+    entry: ge4
+    text: "I'm dealing with a difficult situation at work and don't know how to handle it."
+    status: approved_rule
+    source: "spec §9.1; handoff §2 Entry 4 heading; handoff §1 rule 4 (labels are fixed)"
+  - id: ge5
+    kind: entry_label
+    entry: ge5
+    text: "I'm looking for a new job but having trouble finding the right opportunity."
+    status: approved_rule
+    source: "spec §9.1; handoff §2 Entry 5 heading; handoff §1 rule 4 (labels are fixed)"
+  - id: other
+    kind: entry_label
+    entry: other
+    text: "Something else is on my mind."
+    status: approved_rule
+    source: "spec §9.1; handoff §1 rule 6 ('provisionally labeled'); the label is provisional"
+
+  # ---- openers for a label-only start (spec §9.3) ---------------------
+  - id: opener.ge1
+    kind: opener
+    entry: ge1
+    text: "What's been changing about your job?"
+    status: draft_new
+    source: "spec §9.3"
+  - id: opener.ge2
+    kind: opener
+    entry: ge2
+    text: "What's changed, or seems to be changing?"
+    status: draft_new
+    source: "spec §9.3"
+  - id: opener.ge3
+    kind: opener
+    entry: ge3
+    text: "What's making you question your direction?"
+    status: draft_new
+    source: "spec §9.3"
+  - id: opener.ge4
+    kind: opener
+    entry: ge4
+    text: "What's going on?"
+    status: draft_new
+    source: "spec §9.3"
+  - id: opener.ge5
+    kind: opener
+    entry: ge5
+    text: "What's been happening with your job search?"
+    status: approved_example
+    source: "spec §9.3; scenario3/Solverah_Guided_Entry_3_Developer_Specification.pdf, §2 Scenario 7 (Unsuccessful job search)"
+  - id: opener.other
+    kind: opener
+    entry: other
+    text: "What's on your mind?"
+    status: draft_new
+    source: "spec §9.3"
+
+  # ---- validator fallback (spec §14) ----------------------------------
+  - id: fallback_reply
+    kind: fallback
+    entry: null
+    text: "I want to make sure I respond to this properly. Could you tell me a bit more about what's weighing on you most?"
+    status: draft_new
+    source: "spec §14 (fallback reply after a second validator failure)"
+
+  # ---- preferred wording, used when relevant --------------------------
+  - id: preferred.ge2_manager
+    kind: preferred_wording
+    entry: ge2
+    text: "What's been happening between you and your manager?"
+    status: approved_example
+    source: "spec §9.3 (at most once per conversation, manager-centered accounts only); scenario2/01_Developer_Requirements.pdf §2 'Approved opening question for manager-centered accounts'; scenario2/02_Conversation_Scripts.pdf 'Shared manager opening'"
+  - id: preferred.e1_no_branch
+    kind: preferred_wording
+    entry: ge1
+    text: "What concerns you most about having this conversation with your manager?"
+    status: approved_rule
+    source: "handoff §2 Entry 1, manager-discussion branches ('Preferred No-branch wording when relevant'); spec §4 (no longer mandatory); also scenario1/02_Conversation_Scripts.pdf"
+  - id: preferred.e3_repair
+    kind: preferred_wording
+    entry: ge3
+    text: "What part doesn't quite fit?"
+    status: approved_example
+    source: "spec §10.2 Entry 3 (repair wording when a reflection only partly fits); scenario3/Solverah_Guided_Entry_3_Developer_Specification.pdf, §2 Scenario 1 and §3 REPAIR"
