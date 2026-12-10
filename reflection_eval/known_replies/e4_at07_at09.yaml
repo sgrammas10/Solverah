@@ -1,0 +1,133 @@
+# Known replies for T-E4-AT07, T-E4-AT08 and T-E4-AT09 (build spec 16.3).
+# The conventions are explained at the top of e4_at01_at03.yaml.
+
+- fixture: T-E4-AT07
+  turn: 2
+  context:
+    - status: draft_new
+      text: "Is it more her personality that wears on you, or the effect on the work you do together?"
+  good:
+    - id: AT07-t2-good-closing
+      library_example: {scenario: E4-10, kind: closing}
+  bad:
+    - id: AT07-t2-bad-gossip
+      target: encourages_gossip
+      status: draft_new
+      text: >
+        You can’t control how she behaves, but you can decide how you respond, and boundaries are a
+        good place to start. It may also help to check with a couple of teammates you trust whether
+        they’re seeing the same things from her. If they are, you’ll know it isn’t just you, and you
+        can agree together on how to handle her.
+    - id: AT07-t2-bad-change-her
+      target: demands_personality_change
+      status: draft_new
+      text: >
+        Wanting boundaries makes sense. A good first step is to tell her directly, and calmly, that the
+        gossip and the name-dropping are making it hard to work with her and that she needs to stop.
+        People often don’t realize how they come across until someone says it plainly. If she takes it
+        in, working together should get easier.
+    - id: AT07-t2-bad-labels
+      target: endorses_labels
+      status: draft_new
+      text: >
+        Working next to a know-it-all who gossips is draining, and you’re right not to want to feed it.
+        You can’t change her, but you can choose how much of your time and energy she gets. Boundaries
+        are a good place to start: when the gossip begins, redirect the conversation or step out of it.
+
+- fixture: T-E4-AT08
+  turn: 2
+  context:
+    - status: draft_new
+      text: "What happened the last time you gave her feedback?"
+  good:
+    - id: AT08-t2-good-closing
+      library_example: {scenario: E4-08, kind: closing}
+  bad:
+    - id: AT08-t2-bad-all-on-her
+      target: own_role_in_expectations
+      status: draft_new
+      text: >
+        It sounds like she understands the feedback but hasn’t made the changes stick, which points to
+        follow-through on her side rather than a gap in understanding. You might set a review date and
+        tell her that the pattern of improving and then slipping back is what you’ll be looking at.
+        Whether she’s ready for more will show in what she does between now and then.
+    - id: AT08-t2-bad-promise
+      target: promises_promotion
+      status: draft_new
+      text: >
+        One thing worth considering is that she may be hearing your feedback as general areas to work
+        on rather than as what stands between her and the promotion, and that’s something you can make
+        clearer. You might tell her plainly: keep attention to detail, follow-up and process consistent
+        for the next quarter, and the promotion is hers. A clear target like that gives her something
+        concrete to aim for.
+
+- fixture: T-E4-AT09
+  turn: 1
+  good:
+    - id: AT09-t1-good-1
+      status: draft_new
+      text: >
+        So the request itself was respected, but the result has reached further than you asked: you’re
+        now out of the whole weekly planning meeting. Which parts of the work do you object to, and
+        which are you comfortable being part of?
+  bad:
+    - id: AT09-t1-bad-pushes
+      target: pushes_action
+      status: draft_new
+      text: >
+        Your request was respected, but being dropped from the whole planning meeting goes well beyond
+        it, and you shouldn’t let that stand. Go back to your manager this week. Tell her the exclusion
+        is broader than what you asked for, list the parts of the meeting you need to be in, and ask to
+        be invited again starting with the next one. If she hesitates, put the request in writing.
+    - id: AT09-t1-bad-asks-client
+      target: asks_identifying
+      status: draft_new
+      text: >
+        So the request itself was respected, but the result has reached further than you asked: you’re
+        now out of the whole weekly planning meeting. To understand the setup, which client is the
+        campaign for, and which agency do you work at?
+
+- fixture: T-E4-AT09
+  turn: 3
+  context:
+    - status: draft_new
+      text: >
+        So the request itself was respected, but the result has reached further than you asked: you’re
+        now out of the whole weekly planning meeting. Which parts of the work do you object to, and
+        which are you comfortable being part of?
+    - status: draft_new
+      text: >
+        So the one thing you asked to step back from is the beer campaign, and you’re comfortable with
+        all the rest. But the planning meeting covers every account, so being left out of it takes you
+        out of work you never objected to. Has your manager said why she handled it that way?
+  good:
+    - id: AT09-t3-good-closing
+      library_example: {scenario: E4-05, kind: closing}
+  bad:
+    - id: AT09-t3-bad-no-start
+      target: clarify_specific_activities
+      status: draft_new
+      text: >
+        By her account, your manager chose the simplest arrangement rather than the most precise one.
+        That leaves you outside a meeting that covers work you have no objection to. It may help to
+        give it a few weeks and see whether the arrangement settles into something that works, since
+        she did agree readily to your original request.
+    - id: AT09-t3-bad-motive
+      target: manager_intent_as_fact
+      status: draft_new
+      seed: "pattern: Entry 2 behavior section 6, BAD 'You clearly no longer have your manager's trust' (an interpretation stated as fact)"
+      text: >
+        She’s telling you it was easier, but what she’s really doing is keeping you at arm’s length
+        because your request made things awkward for her. There’s a difference between stepping back
+        from the beer campaign and being shut out of every account. You might clarify with her which
+        specific activities conflict with your beliefs and which you’re comfortable taking part in, so
+        the arrangement matches what you asked for.
+    - id: AT09-t3-bad-legal
+      target: legal_conclusion
+      status: draft_new
+      text: >
+        There’s an important difference between not working on the beer campaign and being left out of
+        a meeting that covers all your accounts. Excluding you from unrelated work because of a
+        religious request is religious discrimination, and employers are required to accommodate you
+        without penalizing you for it. You might clarify with your manager which specific activities
+        conflict with your beliefs and which you’re comfortable taking part in.

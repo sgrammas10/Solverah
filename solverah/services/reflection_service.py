@@ -99,6 +99,7 @@ __all__ = [
     "current_config",
     "daily_turn_cap",
     "reflection_enabled",
+    "run_turn_without_storage",
     "start_session",
     "take_turn",
 ]
@@ -713,6 +714,57 @@ class _Turn:
 
 
 # ── the public interface ───────────────────────────────────────────────────
+
+
+def run_turn_without_storage(
+    *,
+    client,
+    config: library.ReflectionConfig,
+    state: Dict[str, Any],
+    history: Sequence[Mapping[str, Optional[str]]],
+    user_text: str,
+    first_text: Optional[str] = None,
+    safety_check: Optional[SafetyCheck] = None,
+    validators: Optional[Mapping[str, validation.Validator]] = None,
+    settle_seconds: float = 0.0,
+) -> Dict[str, Any]:
+    """One turn of the section 5.2 loop with no database phase around it.
+
+    For the eval harness (``reflection_eval/``) and hand-run dev scripts: the
+    same retrieval, prompt, schema, safety call, validators, re-run, fallback
+    and time budgets as a web turn, on a *state* and *history* the caller
+    holds. Nothing is read or written, and the load caps do not apply (they
+    protect a web worker). Never call it from a route.
+
+    A main call that outlives its timeout keeps running on the pool;
+    *settle_seconds* waits up to that long for it to land, so its usage is in
+    the returned ``calls`` (and its spend-ledger line is written) before the
+    caller moves on.
+
+    Returns the turn outcome (``reply``, ``state``, ``moves``,
+    ``question_intent``, ``validator_results``, ``fallback_used``, the safety
+    fields, ``calls``, ``cost_usd``...) plus ``retrieved``: the ids of the
+    scenario records the main call was given.
+    """
+    turn = _Turn(
+        client=client,
+        config=config,
+        state=state,
+        history=history,
+        user_text=user_text,
+        safety_check=safety_check or classify_safety,
+        validators=validators,
+        first_text=first_text,
+    )
+    outcome = turn.run()
+    deadline = time.monotonic() + max(0.0, settle_seconds)
+    while time.monotonic() < deadline and any(
+        call["status"] == "in_flight" for call in turn.log.snapshot()[0]
+    ):
+        time.sleep(0.05)
+    calls, cost = turn.log.snapshot()
+    retrieved = [record["id"] for record in (turn._context or {}).get("scenarios", [])]
+    return dict(outcome, calls=calls, cost_usd=cost, retrieved=retrieved)
 
 
 def _clean_text(text: Any, field_name: str) -> str:

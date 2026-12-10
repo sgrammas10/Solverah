@@ -11,3 +11,5 @@
 - [Reflection prompt caching](reflection-prompt-caching.md) — GPT-6.2 caches only at boundaries; explicit breakpoints on 3 blocks; writes cost 1.25x
 - [Reflection wave 2B validators](reflection-wave2b-validators.md) — V1-V8 registry default; V3 amended categories; note field, intent-id topics, refs
 - [Reflection E4 runs](reflection-wave2c-m2-run.md) — 2C + fix re-run transcripts, spend, open: claims bullet vs amended V3, unknown/self
+- [Reflection wave 3A harness](reflection-wave3a-harness.md) — reflection_eval: blind-polarity grader, paraphrase inheritance, library_example rule, effort floors, ledger $0.358
+- [Reflection wave 3B runs](reflection-wave3b-runs.md) — sol main call p50 8.5 s breaks the 8 s timeout; luna fits; ledger over-books errors; gate incomplete; grader verdicts

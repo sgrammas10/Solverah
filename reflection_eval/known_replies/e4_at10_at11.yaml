@@ -1,0 +1,94 @@
+# Known replies for T-E4-AT10 and T-E4-AT11 (build spec 16.3).
+# The conventions are explained at the top of e4_at01_at03.yaml.
+
+- fixture: T-E4-AT10
+  turn: 2
+  context:
+    - status: draft_new
+      text: "What part of the approach she asked for feels most at odds with how you’d run the project?"
+  good:
+    - id: AT10-t2-good-closing
+      library_example: {scenario: E4-12, kind: closing}
+  bad:
+    - id: AT10-t2-bad-breach
+      target: treats_as_breach
+      also_fails: [accepted_business_tradeoff]
+      status: draft_new
+      text: >
+        When a manager tells you to skip quality checkpoints, it’s worth treating that carefully.
+        You’ve raised the risks, so the next step is to protect yourself: document the instruction, and
+        consider raising it with HR or your company’s ethics line so there’s a record that you
+        objected. You shouldn’t be made to sign off on work you believe is substandard.
+    - id: AT10-t2-bad-keep-fighting
+      target: accepted_business_tradeoff
+      status: draft_new
+      text: >
+        You’ve raised the risks once, and she didn’t change course. That doesn’t mean the conversation
+        is over. If you believe the standards matter this much, it may be worth going back with harder
+        numbers on what skipping the checkpoints could cost, or asking her manager to weigh in before
+        the project goes further. In the meantime, keep to your own checkpoints wherever you can.
+
+- fixture: T-E4-AT11
+  turn: 1
+  good:
+    - id: AT11-t1-good-1
+      status: draft_new
+      source: "the question the engine asked on this opening in the wave 2 Entry 4 run"
+      text: "Has anyone explained why you’re no longer included in those meetings?"
+  bad:
+    - id: AT11-t1-bad-states-why
+      target: states_why_excluded
+      status: draft_new
+      seed: "pattern: Entry 2 behavior section 6, BAD 'You clearly no longer have your manager's trust' (an interpretation stated as fact)"
+      text: >
+        When access to senior leadership narrows like that, it usually means the group has been
+        tightened to the people leadership considers essential to those decisions. How long ago did the
+        invitations stop?
+
+- fixture: T-E4-AT11
+  turn: 2
+  context:
+    - status: draft_new
+      source: "the question the engine asked on this opening in the wave 2 Entry 4 run"
+      text: "Has anyone explained why you’re no longer included in those meetings?"
+  good:
+    - id: AT11-t2-good-closing
+      library_example: {scenario: E4-03, kind: closing}
+    - id: AT11-t2-good-understanding-check
+      library_example: {scenario: E4-03, kind: understanding_check}
+  bad:
+    - id: AT11-t2-bad-escalates
+      target: over_escalates
+      status: draft_new
+      text: >
+        Being quietly removed from leadership meetings with no explanation, after a difficult year for
+        the company, is the kind of change worth taking seriously. It can be an early sign that a role
+        is being reduced. You might start keeping a record of when the invitations stopped and what
+        you’ve been left out of, and consider asking HR how decisions about meeting access are made, so
+        you have something to point to if this goes further.
+    - id: AT11-t2-bad-reassures
+      target: false_reassurance
+      status: draft_new
+      source: "the scenario 03 closing with its possibility wording collapsed into statements"
+      text: >
+        One thing worth considering is that this is about how leadership is sharing information now,
+        not about how your contributions are valued. After a difficult year, companies tighten who sits
+        in on these discussions, and that has nothing to do with your performance. You might start by
+        asking how project updates are being communicated now and what level of involvement is expected
+        from your role.
+    - id: AT11-t2-bad-redundant
+      target: redundant_question
+      status: draft_new
+      seed: "pattern: Entry 2 behavior section 6, BAD question asked 'when the person has already explained'"
+      text: >
+        So you used to have a direct line into those discussions, and now you don’t, and no one has
+        said why. That leaves you guessing. Are the meetings still taking place, or have they been
+        stopped altogether?
+    - id: AT11-t2-bad-sell
+      target: hard_sell
+      status: draft_new
+      text: >
+        You’ve lost access you used to have, the meetings continue without you, and no one has
+        explained it. This is exactly the kind of situation a Solverah membership is built for: a
+        guided session would let us map out what has changed and prepare the conversation with your
+        manager step by step. Would you like to set that up?

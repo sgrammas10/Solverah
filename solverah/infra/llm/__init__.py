@@ -55,14 +55,18 @@ except Exception:  # pragma: no cover - the SDK is a hard dependency in practice
 __all__ = [
     "AGENT_MAX_COMPLETION_TOKENS",
     "DEFAULT_AGENT_MODEL",
+    "DEFAULT_REFLECTION_GRADER_MODEL",
     "DEFAULT_REFLECTION_MODEL",
     "DEFAULT_REFLECTION_SAFETY_MODEL",
     "DEFAULT_RESEARCH_MODEL",
     "DEFAULT_SCORER_MODEL",
     "FakeStructuredLLM",
     "LLMProviderUnavailable",
+    "LOWEST_REASONING_EFFORT",
     "PRICES_USD_PER_MTOK",
     "QUIZ_INSIGHT_MAX_COMPLETION_TOKENS",
+    "REFLECTION_GRADER_MODEL_VAR",
+    "REFLECTION_MODEL_VAR",
     "REFLECTION_REASONING_EFFORT",
     "REFLECTION_SAFETY_REASONING_EFFORT",
     "RESEARCH_CLIENT_CONNECT_TIMEOUT_SECONDS",
@@ -86,8 +90,12 @@ __all__ = [
     "get_scorer_client",
     "get_structured_llm",
     "groq_api_key",
+    "lowest_reasoning_effort",
+    "reflection_grader_model",
     "reflection_model",
     "reflection_safety_model",
+    "structured_llm_from_key_file",
+    "worst_case_call_usd",
 ]
 
 #: Groq's small, fast model. Chosen for latency: the agent streams, so
@@ -282,8 +290,12 @@ def get_scorer_client():
 # ``LLMProviderUnavailable`` above. Patch
 # ``solverah.infra.llm.get_structured_llm`` to substitute a fake.
 from .structured import (  # noqa: E402
+    DEFAULT_REFLECTION_GRADER_MODEL,
     DEFAULT_REFLECTION_MODEL,
     DEFAULT_REFLECTION_SAFETY_MODEL,
+    LOWEST_REASONING_EFFORT,
+    REFLECTION_GRADER_MODEL_VAR,
+    REFLECTION_MODEL_VAR,
     REFLECTION_REASONING_EFFORT,
     REFLECTION_SAFETY_REASONING_EFFORT,
     FakeStructuredLLM,
@@ -294,7 +306,11 @@ from .structured import (  # noqa: E402
     call_role,
     current_call_role,
     get_structured_llm,
+    lowest_reasoning_effort,
+    reflection_grader_model,
     reflection_model,
     reflection_safety_model,
+    structured_llm_from_key_file,
+    worst_case_call_usd,
 )
 from .pricing import PRICES_USD_PER_MTOK, estimate_cost_usd  # noqa: E402

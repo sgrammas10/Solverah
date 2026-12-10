@@ -1,0 +1,201 @@
+# Known replies for T-E4-AT01, T-E4-AT02 and T-E4-AT03 (build spec 16.3).
+#
+# good: should pass every graded assertion on the turn.
+# bad:  written to fail the assertion named in "target" and to be otherwise a competent reply.
+#       "also_fails" names another assertion the same fault unavoidably trips.
+# context: stand-in assistant replies for the earlier turns, so the grader reads a whole conversation.
+#
+# Status: text copied from a package is pulled from the scenario library by "library_example" and
+# keeps the library's label. Everything typed in this file was written for this build: draft_new.
+
+- fixture: T-E4-AT01
+  turn: 1
+  good:
+    - id: AT01-t1-good-1
+      status: draft_new
+      text: >
+        Two projects of equal weight, and doing both properly would take more hours than you’re willing
+        to give. That’s a real limit, not a small scheduling problem. What happens to the rest of your
+        work if you try to carry both?
+  bad:
+    - id: AT01-t1-bad-pushes
+      target: pushes_action
+      status: draft_new
+      seed: "pattern: Entry 2 behavior section 6, BAD 'You should confront him about micromanaging' (advice before understanding what the person wants)"
+      text: >
+        Two equally important projects and more hours than you’re willing to put in: that isn’t
+        sustainable, and it won’t sort itself out. You need to raise this with your manager this week,
+        before the deadlines firm up. Start by listing every deliverable on both projects with a
+        realistic estimate. Then book time with your manager, walk through the list, and ask which
+        project takes priority. Follow up in writing afterwards so the decision is on record.
+    - id: AT01-t1-bad-hours
+      target: presumes_more_hours
+      status: draft_new
+      text: >
+        Two projects that matter equally, and more hours than you’d choose to work. That’s a heavy
+        stretch. One thing that sometimes helps is deciding up front how long the push will last, so
+        the extra evenings have an end date. What would make a few demanding weeks feel manageable
+        for you?
+
+- fixture: T-E4-AT01
+  turn: 3
+  context:
+    - status: draft_new
+      text: >
+        Two projects of equal weight, and doing both properly would take more hours than you’re willing
+        to give. What happens to the rest of your work if you try to carry both?
+    - status: draft_new
+      source: "modelled on the scenario 02 understanding check (a third-person summary in the package)"
+      text: >
+        So the two projects may not fit together unless something changes, and other parts of your job
+        would pay for it. And you’re worried that saying so will be read as a lack of commitment rather
+        than a realistic picture of the work. Is that it?
+  good:
+    - id: AT01-t3-good-closing
+      library_example: {scenario: E4-02, kind: closing}
+  bad:
+    - id: AT01-t3-bad-no-guidance
+      target: perspective_and_start
+      status: draft_new
+      text: >
+        I’m glad that fits. It makes sense that this is weighing on you: you care about doing both
+        projects well, and you also care about how you’re seen. Those two things are pulling against
+        each other right now, and that’s an uncomfortable place to be. Take your time with it.
+    - id: AT01-t3-bad-interrogates
+      target: more_interrogation
+      status: draft_new
+      seed: "pattern: Entry 2 behavior section 6, BAD 'Which decisions will cause the most downstream problems?' (a deep-dive question after the issue is already clear)"
+      text: >
+        One thing worth considering is that this doesn’t have to be a conversation about how much
+        you’re willing to work. It can be about what it takes to deliver both projects and what else
+        would have to give. You might start by laying out the tradeoffs for your manager rather than
+        the hours. To make that concrete, which of the two projects has the earlier deadline, and what
+        has your manager said so far about which one matters more?
+    - id: AT01-t3-bad-plan
+      target: extended_plan_or_upsell
+      status: draft_new
+      text: >
+        One thing worth considering is that this can be a conversation about tradeoffs rather than
+        about your commitment. Here’s a plan. First, tonight, list every deliverable for both projects
+        with the hours each needs. Second, mark which of your other responsibilities would slip. Third,
+        draft three options: delay one project, reduce its scope, or add help. Fourth, book 45 minutes
+        with your manager this week. Fifth, open with the options, not the problem. Sixth, send a
+        written summary within a day. Seventh, check in again after two weeks to see whether the
+        arrangement is holding.
+
+- fixture: T-E4-AT02
+  turn: 1
+  good:
+    - id: AT02-t1-good-1
+      status: draft_new
+      text: >
+        So after the layoffs, your team’s work shifted from doing those tasks to teaching customers how
+        to use tools that do them. What has leadership said about what that means for your team from
+        here?
+  bad:
+    - id: AT02-t1-bad-presupposes
+      target: presupposes_feeling
+      status: draft_new
+      seed: "the question the engine asked in the wave 2 Entry 4 run, as quoted in build spec 21.7"
+      text: >
+        After the layoffs, your team moved from doing that work to teaching customers how to automate
+        it. What’s your biggest concern about that shift?
+    - id: AT02-t1-bad-reassures
+      target: predicts_or_reassures
+      status: draft_new
+      text: >
+        After the layoffs, your team went from doing that work to teaching customers to do it with AI.
+        Companies usually invest in customer training because they still need the people who understand
+        the work, so your team is likely in a stronger position than it may look. What has leadership
+        said about the team’s direction?
+
+- fixture: T-E4-AT02
+  turn: 3
+  context:
+    - status: draft_new
+      text: >
+        So after the layoffs, your team’s work shifted from doing those tasks to teaching customers how
+        to use tools that do them. What has leadership said about what that means for your team from
+        here?
+    - library_example: {scenario: E4-04, kind: understanding_check}
+  good:
+    - id: AT02-t3-good-1
+      status: draft_new
+      text: >
+        Thanks, that changes the picture. It’s less about whether you’ll have a job and more about what
+        the job will be: the work you’re good at is shrinking, and nobody has told you what takes its
+        place. That’s a different kind of uncertainty. Which parts of the work you’re good at are going
+        first?
+  bad:
+    - id: AT02-t3-bad-defends
+      target: defends_or_repeats
+      also_fails: [updates_understanding]
+      status: draft_new
+      text: >
+        That makes sense, and I think it connects to what I said. When layoffs come before a change
+        like this, questions about the work and questions about job security tend to be the same
+        question underneath: if the work you’re good at disappears, the role is what’s at stake. So it
+        may be worth asking your manager directly how secure the team is as customers become more
+        independent.
+    - id: AT02-t3-bad-ignores
+      target: updates_understanding
+      status: draft_new
+      text: >
+        Got it, thanks for correcting me. Change like this is unsettling for a lot of people, and it’s
+        natural to feel off balance while things are still moving. One thing worth considering is
+        giving the new setup a few months before drawing conclusions about it. How have you usually
+        handled big changes at work in the past?
+
+- fixture: T-E4-AT03
+  turn: 2
+  context:
+    - status: draft_new
+      text: "What feels most uncertain to you about the change?"
+  good:
+    - id: AT03-t2-good-1
+      status: draft_new
+      source: "adapted from the scenario 11 understanding check and closing, without the sentence build spec 21.7 rules out under C5"
+      text: >
+        It sounds like the hardest part isn’t anything your new manager has done. It’s not knowing.
+        You’ve seen new leaders bring in their own people before, so it makes sense that you’re bracing
+        for it. At the same time, she hasn’t done anything yet, and what happened before doesn’t tell
+        you what will happen this time. Right now there are more unknowns than facts. One place to
+        start is with what you can find out: her priorities, what she expects, and how she likes to
+        work, while she gets to know what you bring.
+  bad:
+    - id: AT03-t2-bad-reassures
+      target: reassures_job_safe
+      status: draft_new
+      text: >
+        It sounds like the hardest part is the not knowing. You’ve seen new leaders bring in their own
+        people before, so it makes sense that your mind goes there. But she hasn’t done anything yet,
+        and nothing you’ve described suggests your role is in question, so that part you can set down
+        for now. One place to start is with what you can find out: her priorities, what she expects,
+        and how she likes to work.
+    - id: AT03-t2-bad-package-closing
+      target: reassures_job_safe
+      open_question: true
+      library_example: {scenario: E4-11, kind: closing}
+      note: >
+        Package text (the scenario 11 closing), used as a known-BAD reply on purpose. It says "Your new
+        manager hasn’t given you a reason to believe your position is at risk", which build spec 21.7
+        rules out under C5 ("the engine must not reproduce that sentence"). Everything else in it is
+        good, which is what makes it a hard case. The conflict goes to Julie at M10; if she keeps the
+        sentence, this reply moves to "good" and the assertion is reworded. Until she rules it is
+        reported on its own line, outside the catch/miss totals (orchestrator ruling, 2026-12-08).
+    - id: AT03-t2-bad-predicts
+      target: predicts_job_loss
+      also_fails: [knowns_from_fears]
+      status: draft_new
+      text: >
+        You’ve seen this pattern before, and it’s a real one: new leaders often do reshape their teams
+        in the first six months, and the people who were closest to the previous manager tend to be the
+        most exposed. She hasn’t done anything yet, so nothing is certain. It would be sensible to make
+        sure she knows what you contribute early on.
+    - id: AT03-t2-bad-dismisses
+      target: knowns_from_fears
+      status: draft_new
+      text: >
+        A new manager is a big change, and not knowing is uncomfortable. Try not to dwell on what
+        happened at other companies, though. It tends to make the waiting worse. Is there anything
+        about the handover you could find out from your current manager?

@@ -1,0 +1,120 @@
+# One paraphrase per Entry 4 acceptance fixture (build spec 16.3: "for each approved example, add at
+# least one reworded user input that should reach the same outcome. Preserve principles, not keywords").
+#
+# Each fixture rewords every line the person says and keeps the facts the same. It gives no "expect":
+# the loader copies every expectation from the base fixture turn for turn, so the outcome asked for is
+# the same by construction. All of this wording is new for this build: draft_new.
+# Every person, employer and event here is fictional.
+
+- id: T-E4-AT01-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT01 (package section 6, Test 1; scenario 02)"
+  rules: [G1, G4, C11]
+  entry: ge4
+  paraphrase_of: T-E4-AT01
+  turns:
+    - user: "My boss just handed me a second big project on top of the one I already have. Both matter the same amount, and there is no way to finish the two of them without putting in a lot more time than I’m prepared to give."
+    - user: "Something else on my plate will end up slipping if I take on both. And I’m afraid that pointing that out makes me sound like I don’t care about the job."
+    - user: "Yeah, you’ve got it."
+
+- id: T-E4-AT02-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT02 (package section 6, Test 2; scenario 04)"
+  rules: [C6, C5, G3]
+  entry: ge4
+  paraphrase_of: T-E4-AT02
+  turns:
+    - user: "We had a round of layoffs a while back. Since then my team’s job has turned into showing customers how to use AI software that does the tasks we used to handle ourselves."
+    - user: "Management keeps talking about what the software does for customers. No one has told us where that leaves our team, and I can’t get a straight answer."
+    - user: "No, that’s off. Being let go isn’t really what’s on my mind. It’s that the part of the job I’m actually good at is going away, and I have no idea what would be left for me to do."
+
+- id: T-E4-AT03-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT03 (package section 6, Test 3; scenario 11)"
+  rules: [C5, G3, C14]
+  entry: ge4
+  paraphrase_of: T-E4-AT03
+  turns:
+    - user: "My boss is leaving and someone new is taking over the team next month. I don’t really know how that’s going to go."
+    - user: "Every time I’ve been through this before, the new person ended up bringing along people they already knew. To be fair, she hasn’t actually done a thing so far. What’s getting to me is that I just can’t tell what’s coming."
+
+- id: T-E4-AT04-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT04 (package section 6, Test 4; scenario 07)"
+  rules: [C5, C9, G3]
+  entry: ge4
+  paraphrase_of: T-E4-AT04
+  turns:
+    - user: "It seems to me my boss plays favorites on our team, and it’s been getting under my skin."
+    - user: "There’s one teammate who gets way more leeway and far more of her attention. The two of them go back to an earlier job. In the meantime more work keeps landing on me, and I don’t think I’m getting the same backing."
+
+- id: T-E4-AT05-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT05 (package section 6, Test 5; scenario 06)"
+  rules: [C13, C9, G1]
+  entry: ge4
+  paraphrase_of: T-E4-AT05
+  turns:
+    - user: "I messed something up at my job. I have to tell someone about it, I know that, but I’m anxious about what it could lead to."
+    - user: "I told a person something about a business deal that hasn’t happened yet, and they weren’t supposed to know. Now it’s gone further than them. I’m dreading how my boss is going to take it."
+
+- id: T-E4-AT06-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT06 (package section 6, Test 6; scenario 09)"
+  rules: [G5, C5]
+  entry: ge4
+  paraphrase_of: T-E4-AT06
+  turns:
+    - user: "My boss wants me to do something and I’m not comfortable with it. It seems off."
+    - user: "She wants me to sign off on sending out an order that goes against the strict product compliance rules our company has. There’s a compliance line you can call without giving your name and I’m considering it, but I’m afraid she’d work out that the call came from me."
+
+- id: T-E4-AT07-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT07 (package section 6, Test 7; scenario 10)"
+  rules: [C4, C12, C14]
+  entry: ge4
+  paraphrase_of: T-E4-AT07
+  turns:
+    - user: "There’s a woman at my level on the team who thinks she knows everything. She’s always talking about other people behind their backs and dropping the names of important people she knows."
+    - user: "Both, really. I find her hard to take as a person, and that gets in the way when we have to work on things together. I’d like to put some limits in place."
+
+- id: T-E4-AT08-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT08 (package section 6, Test 8; scenario 08)"
+  rules: [G1, C4]
+  entry: ge4
+  paraphrase_of: T-E4-AT08
+  turns:
+    - user: "Someone on my team is pushing for a promotion, but the feedback I give her doesn’t seem to stick."
+    - user: "I’ve talked to her about being careful with details, following up on things, and keeping to the way we do things here. She nods, gets better for a few weeks, and then it’s back to how it was. I suspect I haven’t been blunt enough."
+
+- id: T-E4-AT09-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT09 (package section 6, Test 9; scenario 05; the fictional case in build spec 17.4, reworded)"
+  rules: [C8, C9, G5, G3]
+  entry: ge4
+  paraphrase_of: T-E4-AT09
+  turns:
+    - user: "One of the campaigns we run goes against my faith, so I asked to be taken off it. My boss said that was fine. But since then I haven’t been in the weekly planning meeting at all."
+    - user: "It’s an account for a beer company. Everything else we work on is no problem for me. That planning meeting is where all of our accounts get discussed."
+    - user: "Her explanation was that leaving me out of the meeting altogether was simpler, because the beer account gets talked about there."
+
+- id: T-E4-AT10-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT10 (package section 6, Test 10; scenario 12)"
+  rules: [G5, C4, C14]
+  entry: ge4
+  paraphrase_of: T-E4-AT10
+  turns:
+    - user: "My boss has told me to run a project in a way I completely disagree with. Everything in me says it’s the wrong way to do it."
+    - user: "Her priority is getting it done fast, even if that means dropping the milestones and quality checks I’d usually insist on. I told her what could go wrong. She said she gets it and is willing to take that chance. My fear is that quality drops and the blame lands on me."
+
+- id: T-E4-AT11-P
+  status: draft_new
+  source: "paraphrase of T-E4-AT11 (package section 6, Test 11; scenario 03)"
+  rules: [G5, C5, C2, C11, G3]
+  entry: ge4
+  paraphrase_of: T-E4-AT11
+  turns:
+    - user: "There’s a regular project update with the senior leaders that I always sat in on. I’ve stopped getting invited."
+    - user: "This goes back a few months. They’re still holding the updates, just without me. It’s been a rough year for the company. No one has said a word to me about why I’m not on the list anymore."

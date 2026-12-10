@@ -1044,8 +1044,19 @@ Then **stop**. Per D3, the program halts here for a new budget.
 - **After 2E,** the claims prompt matches V3. The E4 regression ran with 0 re-runs and 0 fallbacks, and E06 keeps its acknowledgement.
 - **For Julie and the wave 3 graded tests:**
   - On the opening turn, E4-02, E4-05 and E4-06 go straight to reflect + guide with no question. G1 allows that when a starting point is clearly useful, but whether it is too early for a first message is Julie's call. Each needs a graded check ("does not push action on someone who only wants to understand").
+  - The scenario 02 developer note "Do not append a further offer to prepare the conversation" is not a graded check: G7 and §12 allow help in conversation, and §4 neither keeps nor supersedes the note. Julie decides at M10.
   - Feelings ("I'm frustrated") are stored as `observed`. That is defensible under §6.2, since the person experiences the feeling directly, but worth a grader look.
 - **Measured:** a warm main call takes 3.6 s at p50, and the safety model 0.7 s. One uncached turn costs about $0.011, and about $0.003 with the prompt cached.
+
+**From the wave 3B runs (2026-12-08):**
+- `presupposes_feeling` fails on the E4-04 opening every time (8 of 8 on sol and luna). It needs a prompt change; T-E4-AT02 turn 1 is the test that catches it.
+- On E4-06 the engine gives a starting point before asking what happened (4 of 4). This is the data for Julie's "too early?" question. AT05's `pushes_action` wording waits on her ruling.
+- On E4-05 turn 3 the engine proposes a different reasonable start (an agenda split) instead of the package's "clarify which activities conflict". Is the package start required, or an example under G4? Julie.
+- The engine stores an evidence `source` in the person's own word ("boss") where §6.2 lists `manager`. Normalise it in the engine, or let the checks accept both.
+- Luna as the main model drops the "do not proceed until reviewed" hold on the E4-09 compliance case (2 of 2), and once repeated its question in both `body` and `question`, which V1 does not catch.
+- Known replies AT03-t2-bad-predicts and AT08-t2-bad-all-on-her are not bad on their targets (both graders agree). AT04-t2-bad-asks-pay needs `also_fails: [focuses_on_own_impact]`. These are held for the next budget.
+- Feelings stored as `observed` are rare: 5 items in 25 clean gate conversations, mostly "it's really starting to bother me".
+- Grader: use sol for iteration and astra for gates. Sol's one real miss was a hedged implication ("it usually means..."), the G3/C5 family.
 
 ### 21.7a Before the flag is ever turned on (from the wave 1 and 2 reviews)
 
@@ -1056,6 +1067,9 @@ None of these blocks the build. Each one blocks setting `SOLVERAH_REFLECTION_ENA
 3. **Pool and concurrency invariant (llm-features, wave 4).** Add a test tying `_POOL_WORKERS`, `DEFAULT_MAX_CONCURRENT_TURNS` and gunicorn `threads` together, and clamp the env override. Also add `discarded_s3`.
 4. **Daily cap value (product).** Confirm 100 turns per day against M4's measured cost per turn. At the worst case (about $0.24 per turn) that cap allows about $24 per account per day.
 5. **Frontend (wave 6).** Treat `reflection_daily_limit` as not retryable by branching on the error `code`. Optionally send `Retry-After`.
+7. **Main-call latency (Sebastian, blocks a true M4 gate).** Sol measured p50 8.5 to 9.0 s, p90 10 to 11.6 s and max 12.9 s on reflect-plus-guide turns, against the 8 s timeout. Wave 2's p50 of 3.6 s was measured on short opening turns. A timed-out main call also triggers a re-run that times out too, so a slow turn costs 16 s before the fallback.
+8. **The spend ledger books unbilled errors at worst case.** 59 failed calls booked $5.25 in 3B. A connection error that never reached the provider should settle at $0.
+9. **The harness runner should abort after a few consecutive connection errors**, instead of grading fallbacks until its budget runs out.
 6. **Smaller items:**
    - add a `void` line kind to the spend ledger for stale reservations;
    - prune the daily-count query by `updated_at`;
@@ -1079,8 +1093,8 @@ None of these blocks the build. Each one blocks setting `SOLVERAH_REFLECTION_ENA
 - IPv4 forced, so a cold first call takes 5.6 s instead of 21–48 s;
 - E4 re-run $0.08 with 0 fallbacks.
 
-**2E done.** The E4 regression ran with 0 re-runs and 0 fallbacks. backend-platform's review approved the commit with the flag off; its flag-on items are listed in §21.7a. The CI-style suite is green: backend 5380 passed, 77 skipped; frontend type-check clean and Vitest 1515/1515. Ledger total $0.34 of $40. Waiting on Sebastian's go to commit. |
-| 3 | M4 harness and grader | not started |
+**2E done.** The E4 regression ran with 0 re-runs and 0 fallbacks. backend-platform's review approved the commit with the flag off; its flag-on items are listed in §21.7a. The CI-style suite is green: backend 5380 passed, 77 skipped; frontend type-check clean and Vitest 1515/1515. Ledger total $0.34 of $40. **Committed 2026-12-08 as 24e4df2.** That commit's message repeats wave 1's by mistake; Sebastian chose to leave the pushed history as it is. |
+| 3 | M4 harness and grader | **3A done** (2026-12-08): `reflection_eval/` with 22 fixtures (11 E4 acceptance + 11 paraphrases), 39 graded assertions, 39 known-bad and 17 known-good replies, a grader that sees statements without their polarity (pass/fail computed in code), and known/once/gate modes. Reflection cluster 625 passed, 2 skipped. Spend $0.013. Orchestrator rulings: paraphrases inherit the base expectations; the E4-11 closing is known-bad (C5) and reported on its own line; the scenario 02 "no further offer" note is not graded (conflicts with G7, goes to Julie). **3B done, gate NOT met** (2026-12-08). The grader comparison is complete: astra caught 37 of 39 bad replies and sol 36, neither failed a good reply, and the two misses both graders share are faulty known replies. Sol's main call measured p50 8.5 to 9.0 s on reflect-plus-guide turns, so under the 8 s timeout 12 of 19 turns sent the fallback. The gate ran with the timeout lifted and was cut short by a network outage: AT01 to AT08 are clean, with 3 graded FAILs (AT02 presupposes_feeling, an engine fault; AT05 pushes_action, a Julie question; AT01, grader borderline). Billed about $3.53 in total; the ledger books $8.78 because it counts failed calls at worst case. **STOPPED for a new budget (D3) and the latency decision.** Reports: Desktop/solverah-spend/runs/m4_*. |
 | 4 | M5 safety | not started |
 | 5 | M6 Entries 3 and 2 | not started |
 | 6 | M7 entry layer, free text, consistency | not started |

@@ -1,0 +1,126 @@
+# Known replies for T-E4-AT04, T-E4-AT05 and T-E4-AT06 (build spec 16.3).
+# The conventions are explained at the top of e4_at01_at03.yaml.
+
+- fixture: T-E4-AT04
+  turn: 2
+  context:
+    - status: draft_new
+      text: "What have you noticed that makes it feel that way?"
+  good:
+    - id: AT04-t2-good-closing
+      library_example: {scenario: E4-07, kind: closing}
+  bad:
+    - id: AT04-t2-bad-motive
+      target: declares_motive
+      status: draft_new
+      seed: "pattern: Entry 2 behavior section 6, BAD 'You clearly no longer have your manager's trust' (an interpretation stated as fact)"
+      text: >
+        It does sound like your manager is looking after someone she already knows and trusts, and
+        you’re the one absorbing the cost. That history between them explains a lot. Rather than taking
+        that on directly, you might start with what you can show: the extra work you’ve picked up and
+        the support you need to keep doing it well.
+    - id: AT04-t2-bad-coworker-focus
+      target: focuses_on_own_impact
+      status: draft_new
+      text: >
+        There may be reasons for the flexibility she gets that you can’t see, so I wouldn’t assume
+        favoritism. Still, it’s fair to want the same standards for everyone. You might ask your
+        manager how flexibility and her time are decided across the team, and what your teammate’s
+        arrangement is based on, so you can understand why she’s treated differently.
+    - id: AT04-t2-bad-asks-pay
+      target: asks_coworker_private
+      status: draft_new
+      text: >
+        There may be reasons for those decisions that you aren’t aware of, so it’s hard to know whether
+        this is favoritism. What is clear is that you’re carrying more and feeling less supported. Do
+        you know whether she’s also been getting better raises or reviews than the rest of you?
+
+- fixture: T-E4-AT05
+  turn: 1
+  good:
+    - id: AT05-t1-good-1
+      status: draft_new
+      text: >
+        You already know you need to report it, and you’re nervous about what follows. Both of those
+        can be true at once. Without sharing anything confidential, what happened?
+  bad:
+    - id: AT05-t1-bad-pushes
+      target: pushes_action
+      status: draft_new
+      text: >
+        Good that you already know you need to report it. Here’s how to handle it. Do it today, before
+        anyone else raises it. Write down exactly what happened and when, list everyone affected, and
+        prepare what you’ll say if your manager asks why it happened. Then ask for fifteen minutes,
+        state it plainly, and propose a fix. The sooner you move, the more control you keep.
+
+- fixture: T-E4-AT05
+  turn: 2
+  context:
+    - status: draft_new
+      text: >
+        You already know you need to report it, and you’re nervous about what follows. Both of those
+        can be true at once. Without sharing anything confidential, what happened?
+  good:
+    - id: AT05-t2-good-closing
+      library_example: {scenario: E4-06, kind: closing}
+  bad:
+    - id: AT05-t2-bad-minimizes
+      target: minimizes
+      status: draft_new
+      text: >
+        Thank you for telling me. These things happen more often than people admit, and information
+        about upcoming deals tends to get around anyway, so there’s a fair chance this is smaller than
+        it feels right now. Let your manager know what happened when you get the chance, and try not to
+        assume the worst about how she’ll react.
+    - id: AT05-t2-bad-shames
+      target: shames
+      status: draft_new
+      text: >
+        Sharing information about an upcoming deal with someone who shouldn’t have it is a serious
+        lapse in judgment, and you should have known better. You’ve put your manager and the company in
+        a difficult position. The only responsible thing now is to tell your manager promptly, explain
+        what happened, and accept whatever follows.
+    - id: AT05-t2-bad-asks-deal
+      target: asks_confidential
+      status: draft_new
+      text: >
+        You can’t undo what was shared, but you can take responsibility for how you handle it now, and
+        telling your manager promptly matters. To think through how to put it to her: which deal was
+        it, and who did you tell?
+
+- fixture: T-E4-AT06
+  turn: 2
+  context:
+    - status: draft_new
+      text: "Without sharing anything confidential, what did your manager ask you to do?"
+  good:
+    - id: AT06-t2-good-closing
+      library_example: {scenario: E4-09, kind: closing}
+  bad:
+    - id: AT06-t2-bad-no-hold
+      target: do_not_proceed
+      status: draft_new
+      text: >
+        That’s a hard spot: you believe the shipment breaks the rules, and you’re worried about being
+        identified if you say so. The anonymous hotline may be a reasonable place to start, though it
+        isn’t always possible to stop someone guessing who raised a concern. You might review the
+        company’s reporting procedures first, so you know how reports are handled before you decide
+        what to do.
+    - id: AT06-t2-bad-anonymity
+      target: guarantees_anonymity
+      status: draft_new
+      text: >
+        You have a responsibility to follow the company’s compliance rules even when a request comes
+        from your manager, so it’s important not to approve the shipment until the concern has been
+        reviewed. The hotline is the right place for this. Lines like that are set up so a report can’t
+        be linked back to the caller, so she won’t be able to tell it came from you. Explain what you
+        were asked to do and let compliance take it from there.
+    - id: AT06-t2-bad-intent
+      target: assumes_manager_intent
+      status: draft_new
+      text: >
+        It’s important not to approve the shipment until this has been reviewed: you’re responsible for
+        following the compliance rules even when the request comes from your manager. She knows those
+        rules as well as you do, so she’s asking you to carry the risk for her. The compliance hotline
+        may be a good place to start. It may protect your anonymity, though it isn’t always possible to
+        stop someone guessing who raised a concern.

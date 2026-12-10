@@ -31,6 +31,30 @@ packet it has been run against so far.
 
 ---
 
+## 2026-12-10 harvest — STOPPED UNDER RULE ZERO (35th logged consecutive), NOTHING MOVED
+
+ACTION     P-16 destination collision still unresolved (harvests 10-25 through 12-10). Pipeline is stuck: research cannot run while P-17 sits in _build_env/packets/, and the scrub keeps re-scrubbing the stale P-16 in packets_raw/. A human must decide: (a) keep the promoted anonymization/P-16_packet_ANON.txt (md5 47516b76..., 2026-10-04) or replace it with the newer scrub in packets_out (md5 c6331b07..., mtime 2026-11-09 14:30, unchanged since 11-10); (b) clear packets_out/ and packets_raw/ of P-16 and strike P-16 from to_be_scrubbed.txt; (c) let the P-17 harvest proceed. Strongly consider pausing the scrub task until then.
+RESEARCH   P-17 HCA Healthcare — RUN_REPORT.md status COMPLETE (mtime 2026-10-04 03:17 UTC, ~67 days ago, md5 69815803... unchanged). Still unharvested; structural checks not run, report not folded in or deleted, nothing moved. packets/P-17_hca_healthcare/ does not yet exist.
+SCRUB      P-16 Smartsheet — four-file set in packets_out/ (mtime 2026-11-09 14:30, all four md5s unchanged). anonymization/P-16_packet_ANON.txt, packets/P-16_smartsheet/ and _scrub_env_runs/P-16_run1/ all exist, so promotion refused. Scrub run report not folded in or deleted.
+LISTS      unchanged. to_be_researched: P-18 Fifth Third Bank, P-19 Centene · to_be_scrubbed: P-16 Smartsheet, P-17 HCA Healthcare.
+STAGED     nothing. packets_raw/ holds exactly one packet (stale P-16_packet.txt, md5 2b7b1649...). ANONYMIZATION_RULES_DRAFT.md: scrub_env copy identical to canonical (md5 b6030277...).
+REFUSED    All routing, per Rule Zero (destination files exist). Harvest ran 12:29 UTC 12-10 (scheduled 02:06 UTC, ~10.5h late); state byte-identical to the 12-09 entry.
+NOT YET VERIFIED — nothing promoted this run.
+
+---
+
+## 2026-12-09 harvest — STOPPED UNDER RULE ZERO (34th logged consecutive), NOTHING MOVED
+
+ACTION     P-16 destination collision still unresolved (harvests 10-25 through 12-09). Pipeline is stuck: research cannot run while P-17 sits in _build_env/packets/, and the scrub keeps re-scrubbing the stale P-16 in packets_raw/. A human must decide: (a) keep the promoted anonymization/P-16_packet_ANON.txt (md5 47516b76..., 2026-10-04) or replace it with the newer scrub in packets_out (md5 c6331b07..., mtime 2026-11-09 14:30, unchanged since 11-10); (b) clear packets_out/ and packets_raw/ of P-16 and strike P-16 from to_be_scrubbed.txt; (c) let the P-17 harvest proceed. Strongly consider pausing the scrub task until then.
+RESEARCH   P-17 HCA Healthcare — RUN_REPORT.md status COMPLETE (mtime 2026-10-04 03:17 UTC, ~66 days ago, md5 69815803... unchanged). Still unharvested; structural checks not run, report not folded in or deleted, nothing moved. packets/P-17_hca_healthcare/ does not yet exist.
+SCRUB      P-16 Smartsheet — four-file set in packets_out/ (mtime 2026-11-09 14:30, all four md5s unchanged). anonymization/P-16_packet_ANON.txt, packets/P-16_smartsheet/ and _scrub_env_runs/P-16_run1/ all exist, so promotion refused. Scrub run report not folded in or deleted.
+LISTS      unchanged. to_be_researched: P-18 Fifth Third Bank, P-19 Centene · to_be_scrubbed: P-16 Smartsheet, P-17 HCA Healthcare.
+STAGED     nothing. packets_raw/ holds exactly one packet (stale P-16_packet.txt, md5 2b7b1649...). ANONYMIZATION_RULES_DRAFT.md: scrub_env copy identical to canonical (md5 b6030277...).
+REFUSED    All routing, per Rule Zero (destination files exist). Harvest ran 18:12 UTC 12-09 (scheduled 02:06 UTC, ~16h late); state byte-identical to the 12-08 entry.
+NOT YET VERIFIED — nothing promoted this run.
+
+---
+
 ## 2026-12-08 harvest — STOPPED UNDER RULE ZERO (33rd logged consecutive), NOTHING MOVED
 
 ACTION     P-16 destination collision still unresolved (harvests 10-25 through 12-08). Pipeline is stuck: research cannot run while P-17 sits in _build_env/packets/, and the scrub keeps re-scrubbing the stale P-16 in packets_raw/. A human must decide: (a) keep the promoted anonymization/P-16_packet_ANON.txt (md5 47516b76..., 2026-10-04) or replace it with the newer scrub in packets_out (md5 c6331b07..., mtime 2026-11-09 14:30, unchanged since 11-10); (b) clear packets_out/ and packets_raw/ of P-16 and strike P-16 from to_be_scrubbed.txt; (c) let the P-17 harvest proceed. Strongly consider pausing the scrub task until then.

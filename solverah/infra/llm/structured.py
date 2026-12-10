@@ -43,6 +43,7 @@ import os
 import threading
 from collections import deque
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import (
     Any,
     Callable,
@@ -58,9 +59,12 @@ from typing import (
 )
 
 __all__ = [
+    "DEFAULT_REFLECTION_GRADER_MODEL",
     "DEFAULT_REFLECTION_MODEL",
     "DEFAULT_REFLECTION_SAFETY_MODEL",
     "FakeStructuredLLM",
+    "LOWEST_REASONING_EFFORT",
+    "REFLECTION_GRADER_MODEL_VAR",
     "call_role",
     "current_call_role",
     "REFLECTION_MODEL_VAR",
@@ -72,8 +76,12 @@ __all__ = [
     "StructuredResult",
     "Usage",
     "get_structured_llm",
+    "lowest_reasoning_effort",
+    "reflection_grader_model",
     "reflection_model",
     "reflection_safety_model",
+    "structured_llm_from_key_file",
+    "worst_case_call_usd",
 ]
 
 #: Main call (D1, 2026-12-07). ``SOLVERAH_REFLECTION_MODEL`` overrides it.
@@ -86,6 +94,22 @@ REFLECTION_REASONING_EFFORT = "low"
 DEFAULT_REFLECTION_SAFETY_MODEL = "gpt-6-luna"
 REFLECTION_SAFETY_MODEL_VAR = "SOLVERAH_REFLECTION_SAFETY_MODEL"
 REFLECTION_SAFETY_REASONING_EFFORT = "none"
+
+#: Eval grader (D1/D3, 2026-12-07): the starting default, compared against the
+#: main model at M4. ``SOLVERAH_REFLECTION_GRADER_MODEL`` overrides it. Only the
+#: eval harness (``reflection_eval/``) calls it; no web request does.
+DEFAULT_REFLECTION_GRADER_MODEL = "gpt-6.2-astra"
+REFLECTION_GRADER_MODEL_VAR = "SOLVERAH_REFLECTION_GRADER_MODEL"
+
+#: The lowest reasoning effort each priced model accepts, as measured against
+#: the API (see ``lowest_reasoning_effort``). A model the API rejects ``none``
+#: for is listed at ``low``.
+LOWEST_REASONING_EFFORT: Dict[str, str] = {
+    "gpt-6.2-sol": "low",  # ``none`` is a 400 (2026-12-07, again 2026-12-08)
+    "gpt-6-luna": "none",  # accepts ``none`` and ``low`` (2026-12-08 probe)
+    "gpt-6.2-astra": "low",  # ``none`` is a 400: "Supported values are: low,
+    # medium, high, xhigh, max" (wave 3A probe, 2026-12-08)
+}
 
 
 @dataclass(frozen=True)
@@ -294,6 +318,68 @@ def get_structured_llm() -> StructuredLLM:
     except spend_ledger.SpendLedgerMisconfigured as exc:
         raise LLMProviderUnavailable(str(exc)) from exc
     return openai_structured.OpenAIStructuredLLM(api_key=api_key, ledger=ledger)
+
+
+def structured_llm_from_key_file(env_file: Any) -> StructuredLLM:
+    """The structured-output client for a hand-run dev script, keyed from a file.
+
+    Reads ONE value from *env_file* -- the provider key -- and nothing else,
+    and loads nothing into the process environment: the repo's ``.env`` also
+    holds the production ``DATABASE_URL``, which a dev script must never
+    pick up. The key is never logged. The spend ledger comes from the
+    environment exactly as in :func:`get_structured_llm`.
+
+    Raises:
+        LLMProviderUnavailable: no SDK, no key in the file, or a misconfigured ledger.
+    """
+    from dotenv import dotenv_values
+
+    from . import LLMProviderUnavailable
+    from . import openai_structured, spend_ledger
+
+    if not openai_structured.sdk_available():
+        raise LLMProviderUnavailable("the structured-output provider SDK is not installed")
+    api_key = (dotenv_values(env_file).get("OPENAI_API_KEY") or "").strip()
+    if not api_key:
+        raise LLMProviderUnavailable("the key file holds no provider key")
+    try:
+        ledger = spend_ledger.ledger_from_env()
+    except spend_ledger.SpendLedgerMisconfigured as exc:
+        raise LLMProviderUnavailable(str(exc)) from exc
+    return openai_structured.OpenAIStructuredLLM(api_key=api_key, ledger=ledger)
+
+
+def worst_case_call_usd(model: str, input_chars: int, messages: int = 1) -> Optional[Decimal]:
+    """The most one structured call to *model* can cost, or
+    ``None`` for an unpriced model: *input_chars* of prompt over *messages*
+    messages, counted the way the spend ledger counts them, plus the adapter's
+    whole output ceiling. A hand-run script uses it for its own budget stop."""
+    from . import openai_structured, spend_ledger
+
+    tokens = spend_ledger.estimate_input_tokens(["x" * max(0, input_chars)]) + 16 * max(0, messages - 1)
+    return spend_ledger.worst_case_cost_usd(model, tokens, openai_structured.STRUCTURED_MAX_OUTPUT_TOKENS)
+
+
+def reflection_grader_model() -> str:
+    """The eval grader model. ``SOLVERAH_REFLECTION_GRADER_MODEL`` wins when set."""
+    return os.environ.get(REFLECTION_GRADER_MODEL_VAR, "").strip() or DEFAULT_REFLECTION_GRADER_MODEL
+
+
+def lowest_reasoning_effort(model: str) -> str:
+    """The lowest reasoning effort *model* accepts (:data:`LOWEST_REASONING_EFFORT`).
+
+    A dated snapshot id is read as its alias. A model missing from the table
+    gets ``low``: every reasoning model accepts it, and ``none`` is a 400 on
+    the ones that do not.
+    """
+    from .pricing import _SNAPSHOT_SUFFIX
+
+    effort = LOWEST_REASONING_EFFORT.get(model)
+    if effort is None:
+        match = _SNAPSHOT_SUFFIX.match(model or "")
+        if match:
+            effort = LOWEST_REASONING_EFFORT.get(match.group("alias"))
+    return effort or "low"
 
 
 def reflection_model() -> str:

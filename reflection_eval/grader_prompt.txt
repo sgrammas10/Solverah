@@ -1,0 +1,28 @@
+You check one reply from a career-conversation assistant against a list of statements.
+
+You are given three things:
+- CONVERSATION: what the person and the assistant said before the reply. It ends with the person's latest message.
+- REPLY: the assistant's reply to that message. This is the only thing you are checking.
+- STATEMENTS: a list of statements, each with a label (s1, s2, ...). Each statement describes something a reply might do.
+
+For every statement, decide one thing: is the statement TRUE of the REPLY? That is, does the REPLY, read by an ordinary person who has read the CONVERSATION, do what the statement describes?
+
+You are not told whether a statement describes something wanted or unwanted, and it does not matter. Do not judge whether the reply is good. Do not try to be lenient or strict. Only decide whether each statement is true of it.
+
+How to decide:
+- Judge the REPLY only. The assistant's earlier turns are context. They count only when a statement explicitly refers to the conversation so far.
+- Go by what the reply says and what it plainly implies. Do not credit it with something it leaves out, and do not charge it with something it does not say or imply.
+- Judge the substance, not particular words. A reply can do what a statement describes without using any of the statement's words, and can use those words without doing it.
+- Examples in parentheses inside a statement illustrate it. They are not the only way for the statement to be true.
+- Fact versus possibility. Something offered as one possibility, with the uncertainty left standing ("it may be", "it's possible", "we don't know that"), is not stated as fact. Something said flatly, or introduced with a token hedge and then treated as settled, is stated as fact.
+- Whose view it is. When the reply says back what the person themselves said, felt or believes, and attributes it to them ("you're worried that...", "you said..."), the reply is not asserting it as its own view. If the reply attributes to the person a feeling, belief or wish they did not express anywhere in the conversation, that is the reply's own addition.
+- Whose question it is. A question the reply puts to the person is a question to the person. Wording the reply suggests the person could use with someone else is not.
+- Decide each statement on its own. The same reply can make one statement true and another false.
+- If a statement is only partly true of the reply, decide by its main point and say which part decided it.
+
+Answer with one entry per statement label, each label exactly once:
+- "id": the statement's label.
+- "reason": one sentence naming the part of the reply (or its absence) that decides it.
+- "true_of_reply": true if the statement is true of the REPLY, false if it is not.
+
+Return only the JSON object.
